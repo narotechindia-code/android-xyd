@@ -4,293 +4,215 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Android XYD — Standalone Android Development Emulator</title>
-  <link rel="icon" type="image/png" href="/logo.png" />
+  <link rel="icon" type="image/png" href="./logo.png" />
   <style>
     @font-face {
       font-family: 'Comfortaa';
-      src: url('/Comfortaa.ttf') format('truetype');
+      src: url('./Comfortaa.ttf') format('truetype');
       font-weight: 300 700;
       font-display: swap;
     }
 
     :root {
-      --bg-base: #0b0f14;
-      --bg-hero: #131922;
-      --bg-band: #10161e;
-      --bg-card: #161d27;
-      --bg-card-hover: #1b2430;
-      --border: #253142;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #22c55e;
-      --accent-hover: #16a34a;
-      --accent-text: #052e16;
-      --pill-outline: #3b4b61;
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #16a34a;
+      --accent-hover: #15803d;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
+    html, body {
+      height: 100%;
+    }
+
     body {
       font-family: 'Comfortaa', system-ui, -apple-system, sans-serif;
-      background: var(--bg-base);
+      background: var(--bg);
       color: var(--text);
-      line-height: 1.55;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      line-height: 1.6;
       -webkit-font-smoothing: antialiased;
     }
 
     a { color: inherit; text-decoration: none; }
 
-    /* Top Sticky Navbar (devsite-header style) */
+    /* Minimal Top Navbar */
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 50;
-      height: 54px;
-      background: rgba(11, 15, 20, 0.92);
+      z-index: 40;
+      height: 56px;
+      background: rgba(255, 255, 255, 0.9);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 24px;
+      padding: 0 32px;
     }
 
-    .topbar-left { display: flex; align-items: center; gap: 28px; }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--text);
+    }
     .brand img { width: 28px; height: 28px; }
 
-    .nav-tabs { display: flex; align-items: center; gap: 22px; font-size: 13px; color: var(--muted); }
-    .nav-tabs a:hover { color: var(--text); }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 13px;
+    }
 
-    .topbar-right { display: flex; align-items: center; gap: 16px; font-size: 13px; }
     .version-chip {
       padding: 5px 12px;
       border-radius: 999px;
-      background: rgba(34, 197, 94, 0.12);
-      border: 1px solid rgba(34, 197, 94, 0.35);
-      color: #4ade80;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #15803d;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
     }
+
+    .nav-link { color: var(--muted); font-weight: 600; }
+    .nav-link:hover { color: var(--text); }
+
     .nav-cta {
       background: var(--accent);
-      color: var(--accent-text);
+      color: #ffffff;
       font-weight: 700;
       padding: 8px 18px;
       border-radius: 999px;
       font-size: 12px;
     }
-    .nav-cta:hover { background: var(--accent-hover); color: #fff; }
+    .nav-cta:hover { background: var(--accent-hover); }
 
-    .container { max-width: 1320px; margin: 0 auto; padding: 0 28px; }
-
-    /* Section 1: Split Hero */
-    .hero-band {
-      background: var(--bg-hero);
-      border-bottom: 1px solid var(--border);
-      padding: 56px 0;
-    }
-
-    .hero-grid {
+    /* Single Minimal Main Header / Hero Section */
+    main {
+      flex: 1;
       display: flex;
       align-items: center;
-      gap: 48px;
+      background: linear-gradient(180deg, #ffffff 0%, #f4f7f5 100%);
+      padding: 56px 28px;
     }
 
-    .hero-left { flex: 1 1 540px; }
-    .hero-eyebrow {
+    .hero-container {
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 56px;
+    }
+
+    .hero-left { flex: 1 1 500px; }
+
+    .eyebrow {
       font-size: 12px;
       letter-spacing: 0.1em;
       text-transform: uppercase;
-      color: #4ade80;
+      color: var(--accent);
       font-weight: 700;
       margin-bottom: 14px;
     }
+
     .hero-left h1 {
-      font-size: clamp(32px, 4vw, 48px);
-      line-height: 1.15;
+      font-size: clamp(32px, 3.8vw, 48px);
+      line-height: 1.16;
       font-weight: 700;
+      color: var(--text);
       margin-bottom: 18px;
     }
+
     .hero-left p {
       color: var(--muted);
-      font-size: 16px;
-      max-width: 540px;
+      font-size: 15px;
+      max-width: 520px;
       margin-bottom: 28px;
     }
 
-    .btn-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-    .btn-pill-primary {
+    .btn-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       height: 48px;
-      padding: 0 26px;
+      padding: 0 28px;
       border-radius: 999px;
       background: var(--accent);
-      color: var(--accent-text);
+      color: #ffffff;
       font-weight: 700;
       font-size: 14px;
+      box-shadow: 0 10px 24px rgba(22, 163, 74, 0.22);
     }
-    .btn-pill-primary:hover { background: var(--accent-hover); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
 
-    .btn-pill-outline {
+    .btn-outline {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       height: 48px;
       padding: 0 24px;
       border-radius: 999px;
-      border: 1.5px solid var(--pill-outline);
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
       color: var(--text);
       font-weight: 600;
       font-size: 14px;
     }
-    .btn-pill-outline:hover { border-color: var(--accent); color: #4ade80; }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
 
-    .hero-meta { margin-top: 16px; font-size: 12px; color: var(--muted); }
+    .hero-meta {
+      margin-top: 16px;
+      font-size: 12px;
+      color: #64748b;
+    }
 
-    .hero-right { flex: 1 1 540px; }
-    .hero-media {
+    .hero-right { flex: 1 1 500px; }
+
+    .hero-frame {
       border-radius: 24px;
       overflow: hidden;
-      border: 1px solid var(--border);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
-      background: #0b0f14;
+      background: #0f172a;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 28px 60px rgba(15, 23, 42, 0.14);
     }
-    .hero-media img { display: block; width: 100%; height: auto; }
-
-    /* Section 2: Quick Links Pill Strip */
-    .quick-links-band { padding: 44px 0; }
-    .quick-links {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-      list-style: none;
-    }
-    .quick-pill {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      height: 92px;
-      padding: 0 26px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-      transition: border-color 0.15s ease, background 0.15s ease;
-    }
-    .quick-pill:hover { border-color: var(--accent); background: var(--bg-card-hover); }
-    .quick-pill-left { display: flex; align-items: center; gap: 16px; font-weight: 600; font-size: 15px; }
-    .quick-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: rgba(34, 197, 94, 0.14);
-      color: #4ade80;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
+    .hero-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
     }
 
-    /* Section 3: Featured 2-Up Promo Cards */
-    .promo-band { padding: 20px 0 64px; }
-    .promo-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 24px;
-    }
-    .promo-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 26px;
-      padding: 36px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 24px;
-      min-height: 340px;
-    }
-    .promo-copy { flex: 1; }
-    .eyebrow {
-      font-size: 11px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: #4ade80;
-      font-weight: 700;
-      margin-bottom: 10px;
-    }
-    .promo-card h3 { font-size: 24px; line-height: 1.25; margin-bottom: 12px; }
-    .promo-card p { font-size: 14px; color: var(--muted); margin-bottom: 24px; }
-    .promo-art {
-      width: 140px;
-      height: 140px;
-      border-radius: 24px;
-      background: rgba(34, 197, 94, 0.08);
-      border: 1px solid rgba(34, 197, 94, 0.25);
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-    }
-
-    /* Section 4: Developer Capabilities 2x2 Band */
-    .centers-band {
-      background: var(--bg-band);
+    /* Minimal Depth-of-Field Footer */
+    footer {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(14px);
       border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      padding: 64px 0;
+      box-shadow: 0 -12px 36px rgba(15, 23, 42, 0.05);
+      padding: 22px 32px;
     }
-    .section-title { font-size: 30px; font-weight: 700; margin-bottom: 28px; }
-    .centers-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 24px;
-    }
-    .center-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 32px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-    }
-    .center-card h3 { font-size: 21px; margin-bottom: 10px; }
-    .center-card p { font-size: 14px; color: var(--muted); margin-bottom: 20px; }
 
-    /* Footer (3-tier devsite-footer style) */
-    footer { background: var(--bg-base); padding-top: 48px; }
-    .footer-promos {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 24px;
-      text-align: center;
-      padding-bottom: 44px;
-    }
-    .footer-promo-item h4 { font-size: 15px; margin: 10px 0 6px; }
-    .footer-promo-item p { font-size: 13px; color: var(--muted); }
-
-    .footer-linkboxes {
-      border-top: 1px solid var(--border);
-      padding: 40px 0;
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 24px;
-    }
-    .footer-col h5 {
-      font-size: 11px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 14px;
-    }
-    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 13px; color: #cbd5e1; }
-    .footer-col a:hover { color: #4ade80; }
-
-    .footer-utility {
-      border-top: 1px solid var(--border);
-      padding: 24px 0 40px;
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -299,257 +221,78 @@
       font-size: 12px;
       color: var(--muted);
     }
-    .footer-utility-links { display: flex; align-items: center; gap: 20px; }
-    .footer-utility-links a:hover { color: var(--text); }
 
-    @media (max-width: 960px) {
-      .hero-grid { flex-direction: column; }
-      .quick-links, .promo-grid, .centers-grid, .footer-promos { grid-template-columns: 1fr; }
-      .footer-linkboxes { grid-template-columns: repeat(2, 1fr); }
-      .nav-tabs { display: none; }
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .footer-brand img { width: 22px; height: 22px; }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+    .footer-links a:hover { color: var(--accent); }
+
+    @media (max-width: 900px) {
+      .hero-container { flex-direction: column; gap: 36px; }
+      .topbar { padding: 0 18px; }
+      footer { padding: 20px 18px; }
     }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div class="topbar-left">
-      <a href="/" class="brand">
-        <img src="/logo.png" alt="Android XYD Logo" />
-        <span>Android XYD</span>
-      </a>
-      <nav class="nav-tabs">
-        <a href="#features">Features</a>
-        <a href="#centers">Architecture</a>
-        <a href="#mcp">MCP Control</a>
-        <a id="nav-releases" href="https://github.com/narotechindia-code/android-xyd/releases" target="_blank" rel="noopener">Releases</a>
-      </nav>
-    </div>
+    <a href="./" class="brand">
+      <img src="./logo.png" alt="Android XYD Logo" />
+      <span>Android XYD</span>
+    </a>
     <div class="topbar-right">
       <span id="version-badge" class="version-chip">v0.1.0</span>
-      <a href="https://github.com/narotechindia-code/android-xyd" target="_blank" rel="noopener">GitHub</a>
-      <a id="nav-download" class="nav-cta" href="/download/latest">Download</a>
+      <a class="nav-link" href="https://github.com/narotechindia-code/android-xyd" target="_blank" rel="noopener">GitHub</a>
+      <a id="nav-download" class="nav-cta" href="https://github.com/narotechindia-code/android-xyd/releases/latest/download/Android-XYD-Setup-x64.exe">Download</a>
     </div>
   </header>
 
-  <!-- Section 1: Split Hero -->
-  <section class="hero-band">
-    <div class="container hero-grid">
+  <main>
+    <section class="hero-container">
       <div class="hero-left">
-        <div class="hero-eyebrow">ANDROID XYD • WINDOWS 11 x64</div>
+        <div class="eyebrow">Android XYD • Windows 11 x64</div>
         <h1>Build and run Android 17 natively on Windows</h1>
         <p>
-          A standalone Android development emulator with an embedded viewport, live terminal &amp; logcat,
-          PC-to-Android drag &amp; drop, WHPX acceleration, and built-in MCP AI control—no Android Studio required.
+          Standalone Android development emulator with an embedded viewport, live terminal &amp; logcat,
+          PC-to-Android drag &amp; drop, WHPX acceleration, and built-in MCP control.
         </p>
         <div class="btn-row">
-          <a id="download-btn" class="btn-pill-primary" href="/download/latest">Download Setup (~70 MB)</a>
-          <a id="notes-btn" class="btn-pill-outline" href="https://github.com/narotechindia-code/android-xyd/releases" target="_blank" rel="noopener">Release Notes</a>
+          <a id="download-btn" class="btn-primary" href="https://github.com/narotechindia-code/android-xyd/releases/latest/download/Android-XYD-Setup-x64.exe">Download Setup (~70 MB)</a>
+          <a id="notes-btn" class="btn-outline" href="https://github.com/narotechindia-code/android-xyd/releases" target="_blank" rel="noopener">Release Notes</a>
         </div>
-        <p id="release-meta" class="hero-meta">Android-XYD-Setup-x64.exe • Smart Lightweight Installer • Windows 11 x64</p>
+        <p id="release-meta" class="hero-meta">Android-XYD-Setup-x64.exe • Windows 11 x64 • Zero Android Studio</p>
       </div>
+
       <div class="hero-right">
-        <div class="hero-media">
-          <img src="/hero.jpg" alt="Android XYD Embedded Emulator Workspace" />
+        <div class="hero-frame">
+          <img src="./hero.jpg" alt="Android XYD Workspace" />
         </div>
       </div>
-    </div>
-  </section>
+    </section>
+  </main>
 
-  <!-- Section 2: Quick Links Pill Strip -->
-  <section class="quick-links-band">
-    <div class="container">
-      <ul class="quick-links">
-        <li>
-          <a id="pill-download" class="quick-pill" href="/download/latest">
-            <span class="quick-pill-left">
-              <span class="quick-icon">↓</span>
-              <span>Download Android XYD</span>
-            </span>
-            <span>→</span>
-          </a>
-        </li>
-        <li>
-          <a class="quick-pill" href="#features">
-            <span class="quick-pill-left">
-              <span class="quick-icon">⚡</span>
-              <span>Smart First-Run SDK Setup</span>
-            </span>
-            <span>→</span>
-          </a>
-        </li>
-        <li>
-          <a class="quick-pill" href="#mcp">
-            <span class="quick-pill-left">
-              <span class="quick-icon">◈</span>
-              <span>Local MCP AI Server</span>
-            </span>
-            <span>→</span>
-          </a>
-        </li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- Section 3: Featured 2-Up Promo Cards -->
-  <section id="features" class="promo-band">
-    <div class="container promo-grid">
-      <article class="promo-card">
-        <div class="promo-copy">
-          <div class="eyebrow">FEATURED</div>
-          <h3>Embedded Android 17 + Live Terminal</h3>
-          <p>
-            Run Android 17 (API 37) directly inside the Android XYD workspace alongside a live ADB &amp; phone logcat terminal,
-            or detach into a dedicated window with mobile fullscreen.
-          </p>
-          <a class="btn-pill-outline" href="/download/latest">Get Started</a>
-        </div>
-        <div class="promo-art">
-          <img src="/logo.png" alt="Android XYD" style="width:72px;height:72px;" />
-        </div>
-      </article>
-
-      <article class="promo-card">
-        <div class="promo-copy">
-          <div class="eyebrow">FEATURED</div>
-          <h3>PC-to-Android Drag &amp; Drop</h3>
-          <p>
-            Drop `.apk` packages to auto-install or drag any file onto the dropzone to push straight to `/sdcard/Download/`
-            with retry protection and transfer history.
-          </p>
-          <a class="btn-pill-outline" href="#centers">Explore Features</a>
-        </div>
-        <div class="promo-art">
-          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 3v12m-5-5 5-5 5 5M4 17v3h16v-3" />
-          </svg>
-        </div>
-      </article>
-    </div>
-  </section>
-
-  <!-- Section 4: Developer Centers 2x2 Grid -->
-  <section id="centers" class="centers-band">
-    <div class="container">
-      <h2 class="section-title">Built for standalone speed</h2>
-      <div class="centers-grid">
-        <article class="center-card">
-          <div>
-            <div class="eyebrow">NEW</div>
-            <h3>Zero Android Studio</h3>
-            <p>70 MB smart installer automatically downloads and configures `cmdline-tools`, `emulator`, `platform-tools`, and Android 17 into your chosen folder.</p>
-            <a class="btn-pill-outline" href="/download/latest">Download Installer</a>
-          </div>
-        </article>
-
-        <article class="center-card">
-          <div>
-            <div class="eyebrow">FEATURED</div>
-            <h3>WHPX Acceleration</h3>
-            <p>Uses Windows Hypervisor Platform for fast x64 virtualization on both Intel VT-x and AMD SVM processors.</p>
-            <a class="btn-pill-outline" href="#footer">System Requirements</a>
-          </div>
-        </article>
-
-        <article id="mcp" class="center-card">
-          <div>
-            <div class="eyebrow">FEATURED</div>
-            <h3>Local MCP Server</h3>
-            <p>Built-in JSON-RPC 2.0 MCP server at `127.0.0.1:3773/mcp/` lets AI assistants boot, tap, type, run shell, and install APKs.</p>
-            <a class="btn-pill-outline" href="https://github.com/narotechindia-code/android-xyd" target="_blank" rel="noopener">View MCP Tools</a>
-          </div>
-        </article>
-
-        <article class="center-card">
-          <div>
-            <div class="eyebrow">FEATURED</div>
-            <h3>Persistent Devices</h3>
-            <p>Create, clone, and snapshot isolated AVDs with persistent `userdata`, saved pane layouts, and bidirectional clipboard sync.</p>
-            <a class="btn-pill-outline" href="https://github.com/narotechindia-code/android-xyd/releases" target="_blank" rel="noopener">Learn more</a>
-          </div>
-        </article>
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <img src="./logo.png" alt="Android XYD" />
+        <span>Android XYD</span>
       </div>
-    </div>
-  </section>
-
-  <!-- Footer -->
-  <footer id="footer">
-    <div class="container">
-      <div class="footer-promos">
-        <div class="footer-promo-item">
-          <div class="eyebrow">RELEASES</div>
-          <h4>GitHub Releases</h4>
-          <p>Automatic versioned x64 builds with SHA-256 checksums.</p>
-        </div>
-        <div class="footer-promo-item">
-          <div class="eyebrow">INTEGRATION</div>
-          <h4>Local MCP Endpoint</h4>
-          <p>Connect Antigravity, Claude, or Cursor to control Android XYD.</p>
-        </div>
-        <div class="footer-promo-item">
-          <div class="eyebrow">PLATFORM</div>
-          <h4>Android 17 (API 37)</h4>
-          <p>Clean AOSP x86_64 baseline with on-screen 3-button navigation.</p>
-        </div>
-      </div>
-
-      <div class="footer-linkboxes">
-        <div class="footer-col">
-          <h5>Android XYD</h5>
-          <ul>
-            <li><a href="/download/latest">Download Setup</a></li>
-            <li><a href="#features">Embedded Viewport</a></li>
-            <li><a href="#mcp">MCP Server</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h5>Developers</h5>
-          <ul>
-            <li><a href="https://github.com/narotechindia-code/android-xyd" target="_blank" rel="noopener">Source Repository</a></li>
-            <li><a href="https://github.com/narotechindia-code/android-xyd/releases" target="_blank" rel="noopener">Release Notes</a></li>
-            <li><a href="#centers">WHPX Virtualization</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h5>Capabilities</h5>
-          <ul>
-            <li><a href="#features">Live Logcat Terminal</a></li>
-            <li><a href="#features">Drag &amp; Drop APK</a></li>
-            <li><a href="#centers">Clipboard Sync</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h5>Releases</h5>
-          <ul>
-            <li><a id="footer-latest" href="/download/latest">Latest Stable</a></li>
-            <li><a href="/api/latest-release">Release API JSON</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h5>Requirements</h5>
-          <ul>
-            <li><span>Windows 11 x64</span></li>
-            <li><span>WHPX Enabled</span></li>
-            <li><span>Intel VT-x / AMD SVM</span></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h5>Support</h5>
-          <ul>
-            <li><a href="https://github.com/narotechindia-code/android-xyd/issues" target="_blank" rel="noopener">Report an Issue</a></li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="footer-utility">
-        <div class="brand">
-          <img src="/logo.png" alt="Android XYD" />
-          <span>Android XYD</span>
-        </div>
-        <div class="footer-utility-links">
-          <a href="https://github.com/narotechindia-code/android-xyd/blob/main/docs/SECURITY.md" target="_blank" rel="noopener">Security</a>
-          <a href="https://github.com/narotechindia-code/android-xyd/blob/main/docs/LICENSING.md" target="_blank" rel="noopener">Licensing</a>
-          <a href="https://github.com/narotechindia-code/android-xyd/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a>
-        </div>
+      <div class="footer-links">
+        <a href="https://github.com/narotechindia-code/android-xyd/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/narotechindia-code/android-xyd/blob/main/docs/SECURITY.md" target="_blank" rel="noopener">Security</a>
+        <a href="https://github.com/narotechindia-code/android-xyd/blob/main/docs/LICENSING.md" target="_blank" rel="noopener">Licensing</a>
+        <a href="https://github.com/narotechindia-code/android-xyd/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a>
       </div>
     </div>
   </footer>
@@ -557,19 +300,30 @@
   <script>
     (async () => {
       try {
-        const res = await fetch('/api/latest-release');
+        const apiUrl = location.protocol.startsWith('http')
+          ? '/api/latest-release'
+          : 'https://api.github.com/repos/narotechindia-code/android-xyd/releases/latest';
+        const res = await fetch(apiUrl);
+        if (!res.ok) return;
         const data = await res.json();
-        const mb = data.sizeBytes ? (data.sizeBytes / (1024 * 1024)).toFixed(1) + ' MB' : '~70 MB';
-        document.getElementById('version-badge').textContent = `v${data.version}`;
-        document.getElementById('download-btn').href = data.downloadUrl;
-        document.getElementById('download-btn').textContent = `Download v${data.version} (${mb})`;
-        document.getElementById('nav-download').href = data.downloadUrl;
-        document.getElementById('pill-download').href = data.downloadUrl;
-        document.getElementById('notes-btn').href = data.releaseUrl;
-        document.getElementById('nav-releases').href = data.releaseUrl;
+        const version = data.version || (data.tag_name || '0.1.0').replace(/^v/i, '');
+        const exeAsset = Array.isArray(data.assets)
+          ? data.assets.find(a => a.name && a.name.endsWith('.exe'))
+          : null;
+        const downloadUrl = data.downloadUrl || (exeAsset ? exeAsset.browser_download_url : null);
+        const releaseUrl = data.releaseUrl || data.html_url;
+        const sizeBytes = data.sizeBytes || (exeAsset ? exeAsset.size : 0);
+        const mb = sizeBytes ? (sizeBytes / (1024 * 1024)).toFixed(1) + ' MB' : '~70 MB';
+
+        document.getElementById('version-badge').textContent = `v${version}`;
+        if (downloadUrl) {
+          document.getElementById('download-btn').href = downloadUrl;
+          document.getElementById('nav-download').href = downloadUrl;
+        }
+        document.getElementById('download-btn').textContent = `Download v${version} (${mb})`;
+        if (releaseUrl) document.getElementById('notes-btn').href = releaseUrl;
         document.getElementById('release-meta').textContent =
-          `Android-XYD-Setup-x64.exe • ${mb} • Windows 11 x64` +
-          (data.publishedAt ? ` • Released ${new Date(data.publishedAt).toLocaleDateString()}` : '');
+          `Android-XYD-Setup-x64.exe • ${mb} • Windows 11 x64 • Zero Android Studio`;
       } catch {
         // Keep defaults
       }
