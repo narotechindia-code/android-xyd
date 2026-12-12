@@ -164,91 +164,186 @@
 
     /* Full-Width First-Screen Hero Section */
     .hero-section {
+      position: relative;
+      overflow: hidden;
       background: var(--bg);
       min-height: calc(100vh - 56px);
       display: flex;
       align-items: center;
-      padding: 40px 48px;
-      transition: background 0.2s ease;
+      padding: 48px 110px;
+      transition: background 0.25s ease;
+    }
+
+    /* Cinematic Depth-of-Field Ambient Orbs */
+    .dof-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(78px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.42;
+    }
+    .dof-orb-1 {
+      width: 460px;
+      height: 460px;
+      top: -120px;
+      left: 8%;
+      background: radial-gradient(circle, rgba(34, 197, 94, 0.22), transparent 70%);
+    }
+    .dof-orb-2 {
+      width: 520px;
+      height: 520px;
+      bottom: -160px;
+      right: 10%;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.18), transparent 72%);
+    }
+
+    /* Infinite Vertical Feature Icon Reels (Left: Top->Down, Right: Down->Top) */
+    .icon-reel {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 68px;
+      overflow: hidden;
+      z-index: 1;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.85) 18%, rgba(0,0,0,0.85) 82%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.85) 18%, rgba(0,0,0,0.85) 82%, transparent 100%);
+      filter: blur(0.35px);
+      opacity: 0.82;
+      transition: opacity 0.3s ease, filter 0.3s ease;
+    }
+    .icon-reel:hover {
+      opacity: 1;
+      filter: blur(0px);
+    }
+    .icon-reel-left { left: 22px; }
+    .icon-reel-right { right: 22px; }
+
+    .reel-track {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      will-change: transform;
+    }
+    .reel-track-down {
+      animation: reelDown 28s linear infinite;
+    }
+    .reel-track-up {
+      animation: reelUp 28s linear infinite;
+    }
+    .icon-reel:hover .reel-track {
+      animation-play-state: paused;
+    }
+
+    .reel-tile {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto;
+      border-radius: 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .reel-tile:hover {
+      transform: scale(1.1);
+      border-color: var(--accent);
+      box-shadow: 0 14px 30px rgba(22, 163, 74, 0.22);
+    }
+
+    @keyframes reelDown {
+      0% { transform: translateY(-50%); }
+      100% { transform: translateY(0%); }
+    }
+    @keyframes reelUp {
+      0% { transform: translateY(0%); }
+      100% { transform: translateY(-50%); }
     }
 
     .hero-container {
-      max-width: 1380px;
+      position: relative;
+      z-index: 2;
+      max-width: 1280px;
       width: 100%;
       margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 64px;
+      gap: 56px;
     }
 
-    .hero-left { flex: 1 1 640px; }
+    .hero-left { flex: 1 1 660px; }
 
     .eyebrow {
-      font-size: 13px;
-      letter-spacing: 0.12em;
+      font-size: 14px;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--accent);
-      font-weight: 700;
-      margin-bottom: 16px;
-    }
-
-    .hero-left h1 {
-      font-size: clamp(42px, 4.7vw, 64px);
-      line-height: 1.1;
       font-weight: 700;
       margin-bottom: 22px;
     }
 
-    .hero-left p {
-      color: var(--muted);
-      font-size: 18px;
-      line-height: 1.6;
-      max-width: 620px;
-      margin-bottom: 32px;
+    .hero-left h1 {
+      font-size: clamp(46px, 5vw, 70px);
+      line-height: 1.24;
+      font-weight: 700;
+      margin-bottom: 28px;
     }
 
-    .btn-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .hero-left p {
+      color: var(--muted);
+      font-size: 20px;
+      line-height: 1.85;
+      max-width: 650px;
+      margin-bottom: 38px;
+    }
+
+    .btn-row { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
 
     .btn-primary {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      height: 52px;
-      padding: 0 34px;
+      height: 56px;
+      padding: 0 36px;
       border-radius: 999px;
       background: var(--accent);
       color: #ffffff;
       font-weight: 700;
-      font-size: 15px;
-      box-shadow: 0 10px 24px rgba(22, 163, 74, 0.22);
+      font-size: 16px;
+      box-shadow: 0 12px 28px rgba(22, 163, 74, 0.26);
       transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, box-shadow 0.22s ease;
     }
     .btn-primary:hover {
       background: var(--accent-hover);
       transform: translateY(-2px);
-      box-shadow: 0 16px 32px rgba(22, 163, 74, 0.3);
+      box-shadow: 0 18px 36px rgba(22, 163, 74, 0.34);
     }
 
     .btn-outline {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      height: 52px;
-      padding: 0 28px;
+      height: 56px;
+      padding: 0 30px;
       border-radius: 999px;
       background: var(--outline-bg);
       border: 1.5px solid var(--outline-border);
       color: var(--outline-text);
       font-weight: 600;
-      font-size: 15px;
+      font-size: 16px;
       transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease;
     }
     .btn-outline:hover { background: var(--outline-hover); transform: translateY(-2px); }
 
     .hero-meta {
-      margin-top: 22px;
-      font-size: 13px;
+      margin-top: 26px;
+      font-size: 14px;
+      line-height: 1.7;
       color: var(--muted);
       max-width: none;
       white-space: nowrap;
@@ -319,15 +414,19 @@
       to { transform: rotate(360deg); }
     }
 
-    /* Section 2: Features 2x2 Cards (developer.android.com exact card style) */
+    /* Section 2: Features 2x2 Cards (developer.android.com exact card style + depth of field) */
     .features-section {
+      position: relative;
+      overflow: hidden;
       background: var(--band);
       border-top: 1px solid var(--border);
-      padding: 64px 48px 76px;
+      padding: 72px 48px 88px;
       flex: 1;
     }
 
     .features-container {
+      position: relative;
+      z-index: 2;
       max-width: 1380px;
       margin: 0 auto;
     }
@@ -356,12 +455,14 @@
       justify-content: space-between;
       gap: 28px;
       min-height: 290px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.05), 0 2px 8px rgba(15, 23, 42, 0.03);
+      backdrop-filter: blur(12px);
       transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease, border-color 0.28s ease, opacity 0.6s ease;
     }
     .feature-card:hover {
       transform: translateY(-6px);
       border-color: var(--accent);
-      box-shadow: 0 22px 44px rgba(15, 23, 42, 0.1);
+      box-shadow: 0 28px 56px rgba(15, 23, 42, 0.14), 0 8px 20px rgba(22, 163, 74, 0.08);
     }
 
     /* Scroll Reveal Animations */
@@ -482,6 +583,11 @@
     .footer-links { display: flex; align-items: center; gap: 22px; }
     .footer-links a:hover { color: var(--accent); }
 
+    @media (max-width: 1180px) {
+      .icon-reel { display: none; }
+      .hero-section { padding: 48px; }
+    }
+
     @media (max-width: 980px) {
       .hero-section { min-height: auto; padding-top: 48px; padding-bottom: 56px; }
       .hero-container { flex-direction: column; text-align: center; }
@@ -522,6 +628,54 @@
   </header>
 
   <section class="hero-section">
+    <div class="dof-orb dof-orb-1"></div>
+    <div class="dof-orb dof-orb-2"></div>
+
+    <!-- Left Infinite Reel (Top to Down) -->
+    <div class="icon-reel icon-reel-left" aria-hidden="true">
+      <div class="reel-track reel-track-down">
+        <div class="reel-tile" title="Embedded Android 17"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="10" y1="18" x2="14" y2="18"/></svg></div>
+        <div class="reel-tile" title="ADB Terminal &amp; Logcat"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></div>
+        <div class="reel-tile" title="PC-to-Android Drag &amp; Drop"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3v12m-5-5 5-5 5 5M4 17v3h16v-3"/></svg></div>
+        <div class="reel-tile" title="Local MCP AI Server"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><path d="M10.5 7.5 6.5 16.5M13.5 7.5l4 9"/></svg></div>
+        <div class="reel-tile" title="WHPX Acceleration"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+        <div class="reel-tile" title="APK Installer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div>
+        <div class="reel-tile" title="Screenshot &amp; Side Tools"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
+        <div class="reel-tile" title="Persistent Storage"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></div>
+        <!-- duplicate for seamless infinite loop -->
+        <div class="reel-tile"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="10" y1="18" x2="14" y2="18"/></svg></div>
+        <div class="reel-tile"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></div>
+        <div class="reel-tile"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3v12m-5-5 5-5 5 5M4 17v3h16v-3"/></svg></div>
+        <div class="reel-tile"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><path d="M10.5 7.5 6.5 16.5M13.5 7.5l4 9"/></svg></div>
+        <div class="reel-tile"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+        <div class="reel-tile"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div>
+        <div class="reel-tile"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
+        <div class="reel-tile"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></div>
+      </div>
+    </div>
+
+    <!-- Right Infinite Reel (Down to Top) -->
+    <div class="icon-reel icon-reel-right" aria-hidden="true">
+      <div class="reel-track reel-track-up">
+        <div class="reel-tile" title="Local MCP AI Server"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><path d="M10.5 7.5 6.5 16.5M13.5 7.5l4 9"/></svg></div>
+        <div class="reel-tile" title="WHPX Acceleration"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+        <div class="reel-tile" title="Fullscreen &amp; Detach"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></div>
+        <div class="reel-tile" title="Embedded Android 17"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="10" y1="18" x2="14" y2="18"/></svg></div>
+        <div class="reel-tile" title="PC-to-Android Drag &amp; Drop"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3v12m-5-5 5-5 5 5M4 17v3h16v-3"/></svg></div>
+        <div class="reel-tile" title="ADB Terminal &amp; Logcat"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></div>
+        <div class="reel-tile" title="APK Manager"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div>
+        <div class="reel-tile" title="Clipboard Sync"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></div>
+        <!-- duplicate for seamless infinite loop -->
+        <div class="reel-tile"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><path d="M10.5 7.5 6.5 16.5M13.5 7.5l4 9"/></svg></div>
+        <div class="reel-tile"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+        <div class="reel-tile"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></div>
+        <div class="reel-tile"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="10" y1="18" x2="14" y2="18"/></svg></div>
+        <div class="reel-tile"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3v12m-5-5 5-5 5 5M4 17v3h16v-3"/></svg></div>
+        <div class="reel-tile"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></div>
+        <div class="reel-tile"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div>
+        <div class="reel-tile"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></div>
+      </div>
+    </div>
     <div class="hero-container">
       <div class="hero-left">
         <div class="eyebrow">Android XYD • Windows 11 x64</div>
