@@ -1,0 +1,28 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  release:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Install WiX 5
+        run: dotnet tool install --global wix --version 5.0.2
+      - name: Generate Release Artifacts
+        run: |
+          $ver = "${{ github.ref_name }}".TrimStart('v')
+          pwsh -File scripts/Release.ps1 -Version $ver
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: releases/**/*
+          generate_release_notes: true

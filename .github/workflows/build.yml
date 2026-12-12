@@ -1,0 +1,27 @@
+name: Build & Installer
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Install WiX 5
+        run: dotnet tool install --global wix --version 5.0.2
+      - name: Build & Test
+        run: |
+          pwsh -File scripts/Build.ps1 -Configuration Release
+          pwsh -File scripts/RunTests.ps1 -Configuration Release
+      - name: Build Installer
+        run: pwsh -File scripts/BuildInstaller.ps1 -Version 0.1.0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Android-XYD-Installer
+          path: releases/0.1.0/*

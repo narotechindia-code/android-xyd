@@ -1,0 +1,1327 @@
+<Window x:Class="AndroidXYD.DesktopApp.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:AndroidXYD.DesktopApp.Controls"
+        Title="Android XYD"
+        Width="1380"
+        Height="860"
+        MinWidth="980"
+        MinHeight="660"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource WindowBackgroundBrush}"
+        Foreground="{DynamicResource PrimaryTextBrush}"
+        FontFamily="pack://application:,,,/Assets/Fonts/#Comfortaa"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType"
+        Icon="pack://application:,,,/Assets/AndroidXYD.ico">
+
+    <Window.Resources>
+        <DropShadowEffect x:Key="SidebarShadow" BlurRadius="24" ShadowDepth="6" Direction="270" Opacity="0.32" Color="#000000" />
+
+        <!-- Modern Rounded TextBox -->
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="{DynamicResource WindowBackgroundBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushSubtle}" />
+            <Setter Property="BorderThickness" Value="1.5" />
+            <Setter Property="Padding" Value="12,10" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="TxtBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="10"
+                                Padding="{TemplateBinding Padding}"
+                                SnapsToDevicePixels="True">
+                            <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="TxtBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Modern Animated Toggle Switch (Replaces Legacy CheckBox) -->
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Margin" Value="0,0,0,14" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Grid Width="46" Height="26" Margin="0,0,14,0" VerticalAlignment="Center">
+                                <Border x:Name="Track"
+                                        CornerRadius="13"
+                                        Background="{DynamicResource BorderBrushSubtle}"
+                                        SnapsToDevicePixels="True" />
+                                <Border x:Name="Thumb"
+                                        Width="20"
+                                        Height="20"
+                                        CornerRadius="10"
+                                        Background="#FFFFFF"
+                                        HorizontalAlignment="Left"
+                                        Margin="3,0,0,0">
+                                    <Border.RenderTransform>
+                                        <TranslateTransform X="0" />
+                                    </Border.RenderTransform>
+                                </Border>
+                            </Grid>
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Track" Property="Background" Value="{DynamicResource AccentBrush}" />
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Thumb"
+                                                             Storyboard.TargetProperty="RenderTransform.(TranslateTransform.X)"
+                                                             To="20" Duration="0:0:0.16" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Thumb"
+                                                             Storyboard.TargetProperty="RenderTransform.(TranslateTransform.X)"
+                                                             To="0" Duration="0:0:0.16" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Floating Modern Pill Sidebar (Shadow on sibling Border so text is razor-sharp) -->
+        <Grid Grid.Column="0" Width="{Binding SidebarWidth}" Margin="16,16,8,16">
+            <Border Background="{DynamicResource SidebarBackgroundBrush}"
+                    CornerRadius="24"
+                    Effect="{StaticResource SidebarShadow}" />
+            <Border Background="{DynamicResource SidebarBackgroundBrush}"
+                    CornerRadius="24"
+                    Padding="12,18">
+                <DockPanel LastChildFill="True">
+                    <!-- Brand Header -->
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="6,2,6,22" HorizontalAlignment="Left">
+                        <Image Source="pack://application:,,,/Assets/logo-64.png" Width="40" Height="40" Stretch="Uniform" />
+                        <StackPanel Margin="12,0,0,0" VerticalAlignment="Center" Visibility="{Binding IsSidebarExpanded, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="Android XYD" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource SidebarTextBrush}" />
+                            <TextBlock Text="{Binding AppVersion, StringFormat='v{0} • x64'}" FontSize="11" Foreground="#94A3B8" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Bottom Theme Button Only -->
+                    <StackPanel DockPanel.Dock="Bottom" Margin="2,14,2,2">
+                        <Button Command="{Binding ToggleThemeCommand}"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Background="#132A42"
+                                BorderBrush="#1E3A5F"
+                                Foreground="{DynamicResource SidebarTextBrush}"
+                                Padding="10,10"
+                                ToolTip="Toggle Light / Dark Theme">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                <Ellipse Width="12" Height="12" Fill="{DynamicResource AccentBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                <TextBlock Text="Theme" Visibility="{Binding IsSidebarExpanded, Converter={StaticResource BoolToVis}}" FontSize="12" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+
+                    <!-- Navigation List -->
+                    <ListBox ItemsSource="{Binding NavigationItems}"
+                             SelectedItem="{Binding SelectedNavigation}"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Padding" Value="12,10" />
+                                <Setter Property="Margin" Value="0,3" />
+                                <Setter Property="Foreground" Value="{DynamicResource SidebarTextBrush}" />
+                                <Setter Property="Cursor" Value="Hand" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Grid>
+                                                <Border x:Name="ItemBorder"
+                                                        CornerRadius="12"
+                                                        Padding="{TemplateBinding Padding}"
+                                                        Background="Transparent">
+                                                    <ContentPresenter />
+                                                </Border>
+                                                <Border x:Name="ActivePill"
+                                                        Width="4"
+                                                        Height="22"
+                                                        CornerRadius="2"
+                                                        Background="{DynamicResource AccentBrush}"
+                                                        HorizontalAlignment="Right"
+                                                        VerticalAlignment="Center"
+                                                        Margin="0,0,-6,0"
+                                                        Visibility="Collapsed" />
+                                            </Grid>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource SidebarHoverBrush}" />
+                                                </Trigger>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource SidebarHoverBrush}" />
+                                                    <Setter TargetName="ActivePill" Property="Visibility" Value="Visible" />
+                                                    <Setter Property="Foreground" Value="#4ADE80" />
+                                                    <Setter Property="FontWeight" Value="Bold" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" ToolTip="{Binding Title}">
+                                    <Path Data="{Binding IconData}"
+                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"
+                                          StrokeThickness="1.8"
+                                          Width="18"
+                                          Height="18"
+                                          Stretch="Uniform"
+                                          VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding Title}"
+                                               FontSize="13"
+                                               Margin="14,0,0,0"
+                                               VerticalAlignment="Center"
+                                               Visibility="{Binding DataContext.IsSidebarExpanded, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <!-- Floating Circular Green Collapse/Expand Button on Right Edge -->
+            <Button Command="{Binding ToggleSidebarCommand}"
+                    Width="28"
+                    Height="28"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top"
+                    Margin="0,24,-10,0"
+                    Cursor="Hand"
+                    ToolTip="Collapse / Expand Sidebar">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ToggleBtnBorder"
+                                Background="{DynamicResource AccentBrush}"
+                                BorderBrush="{DynamicResource SidebarBackgroundBrush}"
+                                BorderThickness="3"
+                                CornerRadius="14">
+                            <TextBlock Text="{Binding SidebarToggleGlyph}"
+                                       Foreground="#FFFFFF"
+                                       FontWeight="Bold"
+                                       FontSize="14"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       Margin="0,-2,0,0" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ToggleBtnBorder" Property="Opacity" Value="0.9" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ToggleBtnBorder" Property="Opacity" Value="0.78" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ToggleBtnBorder" Property="Opacity" Value="0.55" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+        </Grid>
+
+        <!-- Main Workspace -->
+        <DockPanel Grid.Column="1" LastChildFill="True" Margin="8,16,16,16">
+            <!-- Top Header Box -->
+            <Border DockPanel.Dock="Top" Style="{StaticResource CardBorderStyle}" Padding="22,16" Margin="0,0,0,14">
+                <Grid>
+                    <StackPanel>
+                        <TextBlock Text="{Binding PageTitle}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}" />
+                        <TextBlock Text="{Binding PageSubtitle}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,3,0,0" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Control Style="{StaticResource LoadingSpinnerStyle}"
+                                 Margin="0,0,10,0"
+                                 Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+                        <Button Command="{Binding RefreshDiagnosticsCommand}" Style="{StaticResource SecondaryButtonStyle}">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Control Style="{StaticResource LoadingSpinnerStyle}"
+                                         Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                         Margin="0,0,8,0"
+                                         Visibility="{Binding IsRefreshingDiagnostics, Converter={StaticResource BoolToVis}}" />
+                                <TextBlock Text="Refresh Status" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- First-Run / Missing Components Confirmation Banner -->
+            <Border DockPanel.Dock="Top"
+                    Visibility="{Binding IsFirstRunSetupVisible, Converter={StaticResource BoolToVis}}"
+                    Style="{StaticResource CardBorderStyle}"
+                    Background="#1E293B"
+                    BorderBrush="#F59E0B"
+                    Padding="20,14"
+                    Margin="0,0,0,14">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="First-Time Setup Required" FontSize="15" FontWeight="Bold" Foreground="#FBBF24" />
+                        <TextBlock Text="{Binding MissingComponentsSummary}" FontSize="12" Foreground="#E2E8F0" Margin="0,4,0,10" TextWrapping="Wrap" />
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="SDK Location:" FontSize="12" Foreground="#CBD5E1" VerticalAlignment="Center" Margin="0,0,10,0" />
+                            <TextBox Grid.Column="1" Text="{Binding FirstRunSdkPath, UpdateSourceTrigger=PropertyChanged}" Background="#0F172A" Foreground="#F8FAFC" Padding="10,6" />
+                            <Button Grid.Column="2" Content="Browse..." Command="{Binding BrowseFirstRunSdkPathCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="8,0,0,0" Padding="12,6" />
+                        </Grid>
+                        <StackPanel Visibility="{Binding IsFirstRunInstalling, Converter={StaticResource BoolToVis}}" Margin="0,4,0,0">
+                            <ProgressBar Value="{Binding FirstRunInstallProgress}" Maximum="100" Height="8" Foreground="#22C55E" Background="#0F172A" BorderThickness="0" />
+                            <TextBlock Text="{Binding FirstRunInstallStatus}" FontSize="11" Foreground="#A7F3D0" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                        <Button Command="{Binding ConfirmFirstRunInstallCommand}" Style="{StaticResource ActionButtonStyle}" Margin="0,0,8,0">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Control Style="{StaticResource LoadingSpinnerStyle}"
+                                         Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                         Margin="0,0,8,0"
+                                         Visibility="{Binding IsRefreshingDiagnostics, Converter={StaticResource BoolToVis}}" />
+                                <TextBlock Text="Install &amp; Configure Now" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Content="Later" Command="{Binding DismissFirstRunSetupCommand}" Style="{StaticResource SecondaryButtonStyle}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Bottom Status Box -->
+            <Border DockPanel.Dock="Bottom" Style="{StaticResource CardBorderStyle}" Padding="20,11" Margin="0,14,0,0">
+                <Grid>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Control Style="{StaticResource LoadingSpinnerStyle}"
+                                 Width="14" Height="14"
+                                 Margin="0,0,8,0"
+                                 Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+                        <TextBlock Text="{Binding StatusMessage}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding AccelerationStatus}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                </Grid>
+            </Border>
+
+            <Grid>
+                <!-- EMBEDDED ANDROID TAB -->
+                <DockPanel>
+                    <DockPanel.Style>
+                        <Style TargetType="DockPanel">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding SelectedNavigation.Key}" Value="Android">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DockPanel.Style>
+
+                    <!-- Android Taskbar -->
+                    <Border DockPanel.Dock="Top" Style="{StaticResource CardBorderStyle}" Padding="14,12" Margin="0,0,0,14">
+                        <DockPanel LastChildFill="False">
+                            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                                <Button Command="{Binding ToggleActiveAndroidCommand}" Margin="0,0,10,0">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource ActionButtonStyle}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsAndroidRunning}" Value="True">
+                                                    <Setter Property="Background" Value="#DC2626" />
+                                                    <Setter Property="Foreground" Value="#FFFFFF" />
+                                                </DataTrigger>
+                                                <MultiDataTrigger>
+                                                    <MultiDataTrigger.Conditions>
+                                                        <Condition Binding="{Binding IsAndroidRunning}" Value="True" />
+                                                        <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True" />
+                                                    </MultiDataTrigger.Conditions>
+                                                    <Setter Property="Background" Value="#B91C1C" />
+                                                </MultiDataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Control Style="{StaticResource LoadingSpinnerStyle}"
+                                                 Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                 Margin="0,0,8,0"
+                                                 Visibility="{Binding IsAndroidTransitioning, Converter={StaticResource BoolToVis}}" />
+                                        <TextBlock Text="{Binding ActiveAndroidToggleText}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Content="Swap Layout" Command="{Binding SwapAndroidLayoutCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,10,0" />
+                                <Button Content="Save Layout" Command="{Binding SaveAndroidLayoutCommand}" Style="{StaticResource SecondaryButtonStyle}" />
+                            </StackPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <Button Content="{Binding DetachButtonText}" Command="{Binding ToggleDetachEmulatorCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,10,0" />
+                                <Button Content="{Binding FullscreenButtonText}" Command="{Binding ToggleAndroidFullscreenCommand}" Style="{StaticResource SecondaryButtonStyle}" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- Customizable 3-Pane Split Workspace -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="{Binding PaneLeftWidth, Mode=TwoWay}" MinWidth="190" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="{Binding PaneMiddleWidth, Mode=TwoWay}" MinWidth="280" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="{Binding PaneRightWidth, Mode=TwoWay}" MinWidth="190" />
+                        </Grid.ColumnDefinitions>
+
+                        <GridSplitter Grid.Column="1" Width="10" HorizontalAlignment="Stretch" Background="Transparent" Cursor="SizeWE" />
+                        <GridSplitter Grid.Column="3" Width="10" HorizontalAlignment="Stretch" Background="Transparent" Cursor="SizeWE" />
+
+                        <!-- Pane 1: Embedded Terminal (Always High-Contrast Dark Terminal Surface) -->
+                        <Border Grid.Column="{Binding TerminalColumnIndex}" Style="{StaticResource CardBorderStyle}" Padding="16">
+                            <DockPanel LastChildFill="True">
+                                <DockPanel DockPanel.Dock="Top" LastChildFill="False" Margin="0,0,0,10">
+                                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="Embedded Terminal" FontSize="15" FontWeight="Bold" VerticalAlignment="Center" />
+                                        <Control Style="{StaticResource LoadingSpinnerStyle}"
+                                                 Width="14" Height="14"
+                                                 Margin="8,0,0,0"
+                                                 Visibility="{Binding IsTerminalBusy, Converter={StaticResource BoolToVis}}" />
+                                    </StackPanel>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                        <Button Content="{Binding LiveLogcatButtonText}" Command="{Binding ToggleLiveLogcatCommand}" Style="{StaticResource SecondaryButtonStyle}" Padding="10,5" Margin="0,0,6,0" />
+                                        <Button Content="Clear" Command="{Binding ClearEmbeddedTerminalCommand}" Style="{StaticResource SecondaryButtonStyle}" Padding="12,5" />
+                                    </StackPanel>
+                                </DockPanel>
+                                <Grid DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox Text="{Binding TerminalCommandInput, UpdateSourceTrigger=PropertyChanged}" Padding="10,9" Background="{DynamicResource TerminalBackgroundBrush}" Foreground="{DynamicResource TerminalForegroundBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" FontFamily="Consolas">
+                                        <TextBox.InputBindings>
+                                            <KeyBinding Key="Return" Command="{Binding RunEmbeddedTerminalCommand}" />
+                                        </TextBox.InputBindings>
+                                    </TextBox>
+                                    <Button Grid.Column="1" Command="{Binding RunEmbeddedTerminalCommand}" Style="{StaticResource ActionButtonStyle}" Margin="8,0,0,0" Padding="16,9">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Control Style="{StaticResource LoadingSpinnerStyle}"
+                                                     Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                     Margin="0,0,6,0"
+                                                     Visibility="{Binding IsTerminalBusy, Converter={StaticResource BoolToVis}}" />
+                                            <TextBlock Text="Run" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
+                                <Border Background="{DynamicResource TerminalBackgroundBrush}" CornerRadius="12" Padding="10" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1">
+                                    <TextBox Text="{Binding TerminalOutput}" IsReadOnly="True" AcceptsReturn="True" VerticalContentAlignment="Top" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Background="Transparent" Foreground="{DynamicResource TerminalForegroundBrush}" BorderThickness="0" FontFamily="Consolas" FontSize="12" />
+                                </Border>
+                            </DockPanel>
+                        </Border>
+
+                        <!-- Pane 2: Embedded Android Viewport -->
+                        <Border Grid.Column="{Binding AndroidColumnIndex}" Style="{StaticResource CardBorderStyle}" Padding="10">
+                            <Grid>
+                                <controls:EmbeddedEmulatorHost x:Name="EmulatorHostControl" Background="Transparent" />
+
+                                <!-- Idle / Booting Placeholder Overlay -->
+                                <Grid Margin="24">
+                                    <Grid.Style>
+                                        <Style TargetType="Grid">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsAndroidRunning}" Value="True">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Grid.Style>
+
+                                    <!-- Idle State -->
+                                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                        <StackPanel.Style>
+                                            <Style TargetType="StackPanel">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsAndroidTransitioning}" Value="True">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </StackPanel.Style>
+                                        <Image Source="pack://application:,,,/Assets/logo-128.png" Width="96" Height="96" Stretch="Uniform" HorizontalAlignment="Center" />
+                                        <TextBlock Text="Android XYD Viewport" FontSize="19" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,14,0,6" />
+                                        <TextBlock Text="Android boots directly inside this panel with WHPX hardware acceleration." FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,0,0,16" />
+                                        <Button Command="{Binding QuickStartCommand}" Style="{StaticResource ActionButtonStyle}" HorizontalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Control Style="{StaticResource LoadingSpinnerStyle}"
+                                                         Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                         Margin="0,0,8,0"
+                                                         Visibility="{Binding IsAndroidTransitioning, Converter={StaticResource BoolToVis}}" />
+                                                <TextBlock Text="Boot Android 17 Inside App" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                    </StackPanel>
+
+                                    <!-- Booting Overlay -->
+                                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
+                                                Visibility="{Binding IsAndroidTransitioning, Converter={StaticResource BoolToVis}}">
+                                        <Control Style="{StaticResource LoadingSpinnerStyle}"
+                                                 Width="40" Height="40"
+                                                 HorizontalAlignment="Center" />
+                                        <TextBlock Text="Booting Android..." FontSize="18" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,16,0,6" />
+                                        <TextBlock Text="{Binding StatusMessage}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="320" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Detached Window Placeholder -->
+                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="24">
+                                    <StackPanel.Style>
+                                        <Style TargetType="StackPanel">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <MultiDataTrigger>
+                                                    <MultiDataTrigger.Conditions>
+                                                        <Condition Binding="{Binding IsAndroidRunning}" Value="True" />
+                                                        <Condition Binding="{Binding IsEmulatorDetached}" Value="True" />
+                                                    </MultiDataTrigger.Conditions>
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </MultiDataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </StackPanel.Style>
+                                    <Image Source="pack://application:,,,/Assets/logo-128.png" Width="76" Height="76" Stretch="Uniform" HorizontalAlignment="Center" Opacity="0.85" />
+                                    <TextBlock Text="Android is running in a separate window" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Margin="0,14,0,6" />
+                                    <TextBlock Text="Use the detached window controls or dock the viewport back inside this panel." FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,0,0,16" />
+                                    <Button Content="Dock Inside App" Command="{Binding ToggleDetachEmulatorCommand}" Style="{StaticResource ActionButtonStyle}" HorizontalAlignment="Center" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- Pane 3: Side Tools + Drag & Drop Box -->
+                        <Border Grid.Column="{Binding SideToolsColumnIndex}" Style="{StaticResource CardBorderStyle}" Padding="16">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                        <TextBlock Text="Side Tools" FontSize="15" FontWeight="Bold" VerticalAlignment="Center" />
+                                        <Control Style="{StaticResource LoadingSpinnerStyle}"
+                                                 Width="14" Height="14"
+                                                 Margin="8,0,0,0"
+                                                 Visibility="{Binding IsSideToolsBusy, Converter={StaticResource BoolToVis}}" />
+                                    </StackPanel>
+                                    <UniformGrid Columns="2" Margin="0,0,0,14">
+                                        <Button Content="Power" Command="{Binding SendAndroidKeyEventCommand}" CommandParameter="26" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,5,8" />
+                                        <Button Content="Rotate" Command="{Binding RotateAndroidCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="5,0,0,8" />
+                                        <Button Content="Vol +" Command="{Binding SendAndroidKeyEventCommand}" CommandParameter="24" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,5,8" />
+                                        <Button Content="Vol -" Command="{Binding SendAndroidKeyEventCommand}" CommandParameter="25" Style="{StaticResource SecondaryButtonStyle}" Margin="5,0,0,8" />
+                                        <Button Content="Back" Command="{Binding SendAndroidKeyEventCommand}" CommandParameter="4" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,5,8" />
+                                        <Button Content="Home" Command="{Binding SendAndroidKeyEventCommand}" CommandParameter="3" Style="{StaticResource SecondaryButtonStyle}" Margin="5,0,0,8" />
+                                        <Button Content="Recents" Command="{Binding SendAndroidKeyEventCommand}" CommandParameter="187" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,5,8" />
+                                        <Button Content="Screenshot" Command="{Binding CaptureScreenshotCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="5,0,0,8" />
+                                    </UniformGrid>
+                                    <Button Content="{Binding ThreeButtonNavText}" Command="{Binding ToggleThreeButtonNavCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,0,14" ToolTip="Show or hide Android's on-screen Back / Home / Recents buttons" />
+
+                                    <Border AllowDrop="True"
+                                            DragEnter="DropZone_DragOver"
+                                            PreviewDragOver="DropZone_DragOver"
+                                            DragOver="DropZone_DragOver"
+                                            PreviewDrop="DropZone_Drop"
+                                            Drop="DropZone_Drop"
+                                            Background="{DynamicResource WindowBackgroundBrush}"
+                                            BorderBrush="{DynamicResource AccentBrush}"
+                                            BorderThickness="2"
+                                            CornerRadius="16"
+                                            Padding="18"
+                                            MinHeight="190">
+                                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                            <Path Data="M12,2 L12,14 M7,7 L12,2 L17,7 M4,16 L4,20 L20,20 L20,16"
+                                                  Stroke="{DynamicResource AccentBrush}"
+                                                  StrokeThickness="2.4"
+                                                  Width="36" Height="36" Stretch="Uniform" HorizontalAlignment="Center" Margin="0,0,0,10" />
+                                            <TextBlock Text="PC to Android Drag &amp; Drop" FontSize="14" FontWeight="Bold" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,6,0,10">
+                                                <Control Style="{StaticResource LoadingSpinnerStyle}"
+                                                         Width="14" Height="14"
+                                                         Margin="0,0,6,0"
+                                                         Visibility="{Binding IsTransferBusy, Converter={StaticResource BoolToVis}}" />
+                                                <TextBlock Text="{Binding DropStatusText}" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" TextAlignment="Center" />
+                                            </StackPanel>
+                                            <ProgressBar IsIndeterminate="True"
+                                                         Height="4"
+                                                         Margin="0,0,0,10"
+                                                         Foreground="{DynamicResource AccentBrush}"
+                                                         Background="{DynamicResource SurfaceBrush}"
+                                                         BorderThickness="0"
+                                                         Visibility="{Binding IsTransferBusy, Converter={StaticResource BoolToVis}}" />
+                                            <Button Command="{Binding PushFileBrowseCommand}" Style="{StaticResource ActionButtonStyle}" HorizontalAlignment="Center">
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Control Style="{StaticResource LoadingSpinnerStyle}"
+                                                             Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                             Margin="0,0,8,0"
+                                                             Visibility="{Binding IsTransferBusy, Converter={StaticResource BoolToVis}}" />
+                                                    <TextBlock Text="Browse Files / APK" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </Button>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </Border>
+                    </Grid>
+                </DockPanel>
+
+                <!-- STANDARD SCROLLABLE PAGES -->
+                <ScrollViewer Padding="2,0" VerticalScrollBarVisibility="Auto">
+                    <ScrollViewer.Style>
+                        <Style TargetType="ScrollViewer">
+                            <Setter Property="Visibility" Value="Visible" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding SelectedNavigation.Key}" Value="Android">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ScrollViewer.Style>
+                    <Grid>
+                        <!-- HOME PAGE -->
+                        <StackPanel>
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedNavigation.Key}" Value="Home">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+
+                            <UniformGrid Columns="3" Margin="0,0,0,18">
+                                <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,10,0">
+                                    <StackPanel>
+                                        <TextBlock Text="Application Version" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                        <TextBlock Text="{Binding AppVersion, StringFormat='Android XYD v{0}'}" FontSize="20" FontWeight="Bold" Margin="0,6,0,0" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource CardBorderStyle}" Margin="5,0">
+                                    <StackPanel>
+                                        <TextBlock Text="Emulator Engine" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                        <TextBlock Text="{Binding EngineStatus}" FontSize="15" FontWeight="Bold" Margin="0,6,0,0" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource CardBorderStyle}" Margin="10,0,0,0">
+                                    <StackPanel>
+                                        <TextBlock Text="Hardware Acceleration" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                        <TextBlock Text="{Binding AccelerationStatus}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,6,0,0" />
+                                    </StackPanel>
+                                </Border>
+                            </UniformGrid>
+
+                            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,18">
+                                <StackPanel>
+                                    <TextBlock Text="Host Environment Diagnostics" FontSize="16" FontWeight="Bold" Margin="0,0,0,8" />
+                                    <TextBlock Text="{Binding DiagnosticSummary}" FontSize="13" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                                        <Button Command="{Binding QuickStartCommand}" Style="{StaticResource ActionButtonStyle}" Margin="0,0,12,0">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Control Style="{StaticResource LoadingSpinnerStyle}"
+                                                         Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                         Margin="0,0,8,0"
+                                                         Visibility="{Binding IsAndroidTransitioning, Converter={StaticResource BoolToVis}}" />
+                                                <TextBlock Text="Quick Start Android (Inside App)" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Content="Open Android Tab" Command="{Binding NavigateToCommand}" CommandParameter="Android" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,12,0" />
+                                        <Button Content="Create Virtual Device" Command="{Binding NavigateToCommand}" CommandParameter="CreateDevice" Style="{StaticResource SecondaryButtonStyle}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- DEVICES PAGE -->
+                        <StackPanel>
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedNavigation.Key}" Value="Devices">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                                <Button Content="+ Create Virtual Device" Command="{Binding NavigateToCommand}" CommandParameter="CreateDevice" Style="{StaticResource ActionButtonStyle}" Margin="0,0,12,0" />
+                                <Button Command="{Binding QuickStartCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,12,0">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Control Style="{StaticResource LoadingSpinnerStyle}"
+                                                 Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                 Margin="0,0,8,0"
+                                                 Visibility="{Binding IsAndroidTransitioning, Converter={StaticResource BoolToVis}}" />
+                                        <TextBlock Text="Quick Start Default" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                                <Control Style="{StaticResource LoadingSpinnerStyle}"
+                                         Visibility="{Binding IsDevicesBusy, Converter={StaticResource BoolToVis}}" />
+                            </StackPanel>
+
+                            <Border Margin="0,0,0,14">
+                                <Border.Style>
+                                    <Style TargetType="Border" BasedOn="{StaticResource CardBorderStyle}">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Devices.Count}" Value="0">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <TextBlock Text="No virtual devices configured yet. Click '+ Create Virtual Device' or 'Quick Start Default' to create and boot your first Android device."
+                                           FontSize="13"
+                                           Foreground="{DynamicResource SecondaryTextBrush}"
+                                           TextWrapping="Wrap" />
+                            </Border>
+
+                            <ItemsControl ItemsSource="{Binding Devices}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel>
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="Bold" />
+                                                        <TextBlock Text="{Binding State, StringFormat='  •  {0}'}" FontSize="13" VerticalAlignment="Center">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding State}" Value="Running">
+                                                                            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding State}" Value="Starting">
+                                                                            <Setter Property="Foreground" Value="#F59E0B" />
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding State}" Value="Booting">
+                                                                            <Setter Property="Foreground" Value="#F59E0B" />
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding State}" Value="Stopping">
+                                                                            <Setter Property="Foreground" Value="#F59E0B" />
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding State}" Value="Error">
+                                                                            <Setter Property="Foreground" Value="#EF4444" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                    </StackPanel>
+                                                    <TextBlock FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,6,0,0">
+                                                        <Run Text="{Binding AndroidVersion}" /><Run Text=" (API " /><Run Text="{Binding ApiLevel}" /><Run Text=")  •  " />
+                                                        <Run Text="{Binding ScreenWidth}" /><Run Text="x" /><Run Text="{Binding ScreenHeight}" />
+                                                        <Run Text=" @ " /><Run Text="{Binding Dpi}" /><Run Text=" DPI  •  " />
+                                                        <Run Text="{Binding CpuCores}" /><Run Text=" Cores / " />
+                                                        <Run Text="{Binding RamMb}" /><Run Text=" MB RAM / " />
+                                                        <Run Text="{Binding StorageGb}" /><Run Text=" GB" />
+                                                    </TextBlock>
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Button Command="{Binding DataContext.ToggleDeviceStateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                            CommandParameter="{Binding}"
+                                                            Margin="0,0,8,0">
+                                                        <Button.Style>
+                                                            <Style TargetType="Button" BasedOn="{StaticResource ActionButtonStyle}">
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding State}" Value="Running">
+                                                                        <Setter Property="Background" Value="#DC2626" />
+                                                                        <Setter Property="Foreground" Value="#FFFFFF" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding State}" Value="Stopping">
+                                                                        <Setter Property="Background" Value="#DC2626" />
+                                                                        <Setter Property="Foreground" Value="#FFFFFF" />
+                                                                    </DataTrigger>
+                                                                    <MultiDataTrigger>
+                                                                        <MultiDataTrigger.Conditions>
+                                                                            <Condition Binding="{Binding State}" Value="Running" />
+                                                                            <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True" />
+                                                                        </MultiDataTrigger.Conditions>
+                                                                        <Setter Property="Background" Value="#B91C1C" />
+                                                                    </MultiDataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Button.Style>
+                                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                            <Control Margin="0,0,8,0"
+                                                                     Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}">
+                                                                <Control.Style>
+                                                                    <Style TargetType="Control" BasedOn="{StaticResource LoadingSpinnerStyle}">
+                                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding State}" Value="Starting">
+                                                                                <Setter Property="Visibility" Value="Visible" />
+                                                                            </DataTrigger>
+                                                                            <DataTrigger Binding="{Binding State}" Value="Booting">
+                                                                                <Setter Property="Visibility" Value="Visible" />
+                                                                            </DataTrigger>
+                                                                            <DataTrigger Binding="{Binding State}" Value="Stopping">
+                                                                                <Setter Property="Visibility" Value="Visible" />
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </Control.Style>
+                                                            </Control>
+                                                            <TextBlock VerticalAlignment="Center">
+                                                                <TextBlock.Style>
+                                                                    <Style TargetType="TextBlock">
+                                                                        <Setter Property="Text" Value="Start" />
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding State}" Value="Starting">
+                                                                                <Setter Property="Text" Value="Starting..." />
+                                                                            </DataTrigger>
+                                                                            <DataTrigger Binding="{Binding State}" Value="Booting">
+                                                                                <Setter Property="Text" Value="Starting..." />
+                                                                            </DataTrigger>
+                                                                            <DataTrigger Binding="{Binding State}" Value="Running">
+                                                                                <Setter Property="Text" Value="Stop" />
+                                                                            </DataTrigger>
+                                                                            <DataTrigger Binding="{Binding State}" Value="Stopping">
+                                                                                <Setter Property="Text" Value="Stopping..." />
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </TextBlock.Style>
+                                                            </TextBlock>
+                                                        </StackPanel>
+                                                    </Button>
+                                                    <Button Content="Clone" Command="{Binding DataContext.CloneDeviceCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,0" />
+                                                    <Button Content="Folder" Command="{Binding DataContext.OpenDeviceFolderCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,0" />
+                                                    <Button Content="Delete" Command="{Binding DataContext.DeleteDeviceCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Style="{StaticResource SecondaryButtonStyle}" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+
+                        <!-- CREATE DEVICE PAGE -->
+                        <StackPanel>
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedNavigation.Key}" Value="CreateDevice">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                            <Border Style="{StaticResource CardBorderStyle}">
+                                <StackPanel MaxWidth="640" HorizontalAlignment="Left">
+                                    <TextBlock Text="Virtual Device Configuration" FontSize="17" FontWeight="Bold" Margin="0,0,0,14" />
+                                    <TextBlock Text="Device Name" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                    <TextBox Text="{Binding NewDeviceName, UpdateSourceTrigger=PropertyChanged}" Padding="10" Margin="0,4,0,12" Background="{DynamicResource WindowBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" />
+                                    <TextBlock Text="System Image" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                    <ComboBox ItemsSource="{Binding SystemImages}" SelectedItem="{Binding SelectedSystemImage}" DisplayMemberPath="PackageId" Margin="0,4,0,12" Padding="8" />
+                                    <UniformGrid Columns="3" Margin="0,0,0,12">
+                                        <StackPanel Margin="0,0,8,0">
+                                            <TextBlock Text="CPU Cores" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                            <TextBox Text="{Binding NewDeviceCpuCores, UpdateSourceTrigger=PropertyChanged}" Padding="10" Margin="0,4,0,0" Background="{DynamicResource WindowBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" />
+                                        </StackPanel>
+                                        <StackPanel Margin="4,0">
+                                            <TextBlock Text="RAM (MB)" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                            <TextBox Text="{Binding NewDeviceRamMb, UpdateSourceTrigger=PropertyChanged}" Padding="10" Margin="0,4,0,0" Background="{DynamicResource WindowBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" />
+                                        </StackPanel>
+                                        <StackPanel Margin="8,0,0,0">
+                                            <TextBlock Text="Storage (GB)" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                            <TextBox Text="{Binding NewDeviceStorageGb, UpdateSourceTrigger=PropertyChanged}" Padding="10" Margin="0,4,0,0" Background="{DynamicResource WindowBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" />
+                                        </StackPanel>
+                                    </UniformGrid>
+                                    <UniformGrid Columns="3" Margin="0,0,0,12">
+                                        <StackPanel Margin="0,0,8,0">
+                                            <TextBlock Text="Width (px)" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                            <TextBox Text="{Binding NewDeviceWidth, UpdateSourceTrigger=PropertyChanged}" Padding="10" Margin="0,4,0,0" Background="{DynamicResource WindowBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" />
+                                        </StackPanel>
+                                        <StackPanel Margin="4,0">
+                                            <TextBlock Text="Height (px)" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                            <TextBox Text="{Binding NewDeviceHeight, UpdateSourceTrigger=PropertyChanged}" Padding="10" Margin="0,4,0,0" Background="{DynamicResource WindowBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" />
+                                        </StackPanel>
+                                        <StackPanel Margin="8,0,0,0">
+                                            <TextBlock Text="DPI" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                            <TextBox Text="{Binding NewDeviceDpi, UpdateSourceTrigger=PropertyChanged}" Padding="10" Margin="0,4,0,0" Background="{DynamicResource WindowBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" />
+                                        </StackPanel>
+                                    </UniformGrid>
+                                    <TextBlock Text="{Binding CreateDeviceWarning}" Foreground="#F59E0B" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,12" />
+                                    <Button Command="{Binding CreateDeviceCommand}" Style="{StaticResource ActionButtonStyle}" HorizontalAlignment="Left">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Control Style="{StaticResource LoadingSpinnerStyle}"
+                                                     Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                     Margin="0,0,8,0"
+                                                     Visibility="{Binding IsDevicesBusy, Converter={StaticResource BoolToVis}}" />
+                                            <TextBlock Text="Create Device" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- FILE TRANSFER PAGE -->
+                        <StackPanel>
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedNavigation.Key}" Value="FileTransfer">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+
+                            <Border AllowDrop="True"
+                                    DragEnter="DropZone_DragOver"
+                                    PreviewDragOver="DropZone_DragOver"
+                                    DragOver="DropZone_DragOver"
+                                    PreviewDrop="DropZone_Drop"
+                                    Drop="DropZone_Drop"
+                                    Style="{StaticResource CardBorderStyle}"
+                                    BorderBrush="{DynamicResource AccentBrush}"
+                                    BorderThickness="2"
+                                    Padding="36"
+                                    MinHeight="250"
+                                    Margin="0,0,0,18">
+                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <Path Data="M12,2 L12,14 M7,7 L12,2 L17,7 M4,16 L4,20 L20,20 L20,16"
+                                          Stroke="{DynamicResource AccentBrush}"
+                                          StrokeThickness="2.5"
+                                          Width="52" Height="52" Stretch="Uniform" HorizontalAlignment="Center" Margin="0,0,0,14" />
+                                    <TextBlock Text="PC to Android Drag &amp; Drop" FontSize="19" FontWeight="Bold" HorizontalAlignment="Center" />
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,6,0,16">
+                                        <Control Style="{StaticResource LoadingSpinnerStyle}"
+                                                 Margin="0,0,8,0"
+                                                 Visibility="{Binding IsTransferBusy, Converter={StaticResource BoolToVis}}" />
+                                        <TextBlock Text="{Binding DropStatusText}" FontSize="13" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <Button Command="{Binding PushFileBrowseCommand}" Style="{StaticResource ActionButtonStyle}" Margin="0,0,12,0">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Control Style="{StaticResource LoadingSpinnerStyle}"
+                                                         Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                         Margin="0,0,8,0"
+                                                         Visibility="{Binding IsTransferBusy, Converter={StaticResource BoolToVis}}" />
+                                                <TextBlock Text="Browse &amp; Push Files / APK..." VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Content="Open Shared Folder" Command="{Binding OpenSharedFolderCommand}" Style="{StaticResource SecondaryButtonStyle}" />
+                                    </StackPanel>
+                                    <ProgressBar Value="{Binding TransferProgress}" Maximum="100" Width="380" Height="7" Margin="0,18,0,0" Foreground="{DynamicResource AccentBrush}" Background="{DynamicResource WindowBackgroundBrush}" />
+                                    <ProgressBar IsIndeterminate="True" Width="380" Height="3" Margin="0,6,0,0" Foreground="{DynamicResource AccentBrush}" Background="Transparent" BorderThickness="0" Visibility="{Binding IsTransferBusy, Converter={StaticResource BoolToVis}}" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardBorderStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="Android to PC (ADB Pull)" FontSize="16" FontWeight="Bold" Margin="0,0,0,8" />
+                                    <TextBlock Text="Remote Android File Path" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                    <TextBox Text="{Binding RemotePullPath, UpdateSourceTrigger=PropertyChanged}" Padding="10" Margin="0,4,0,14" Background="{DynamicResource WindowBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" />
+                                    <Button Command="{Binding PullFileCommand}" Style="{StaticResource ActionButtonStyle}" HorizontalAlignment="Left">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Control Style="{StaticResource LoadingSpinnerStyle}"
+                                                     Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                     Margin="0,0,8,0"
+                                                     Visibility="{Binding IsTransferBusy, Converter={StaticResource BoolToVis}}" />
+                                            <TextBlock Text="Export to PC" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- APK MANAGER PAGE -->
+                        <StackPanel>
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedNavigation.Key}" Value="ApkManager">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                                <Button Command="{Binding InstallApkBrowseCommand}" Style="{StaticResource ActionButtonStyle}" Margin="0,0,10,0">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Control Style="{StaticResource LoadingSpinnerStyle}"
+                                                 Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                 Margin="0,0,8,0"
+                                                 Visibility="{Binding IsApkBusy, Converter={StaticResource BoolToVis}}" />
+                                        <TextBlock Text="Install APK..." VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Content="Refresh Installed Apps" Command="{Binding RefreshPackagesCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,10,0" />
+                                <Button Content="Uninstall Selected" Command="{Binding UninstallSelectedPackageCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,12,0" />
+                                <Control Style="{StaticResource LoadingSpinnerStyle}"
+                                         Visibility="{Binding IsApkBusy, Converter={StaticResource BoolToVis}}" />
+                            </StackPanel>
+                            <Border Style="{StaticResource CardBorderStyle}">
+                                <Grid MinHeight="280">
+                                    <ListBox ItemsSource="{Binding InstalledPackages}" SelectedItem="{Binding SelectedPackage}" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource PrimaryTextBrush}" />
+                                    <TextBlock Text="No third-party APK packages loaded yet. Boot Android and click 'Refresh Installed Apps' or 'Install APK...'."
+                                               FontSize="13"
+                                               Foreground="{DynamicResource SecondaryTextBrush}"
+                                               VerticalAlignment="Center"
+                                               HorizontalAlignment="Center"
+                                               TextAlignment="Center"
+                                               TextWrapping="Wrap"
+                                               Margin="24">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding InstalledPackages.Count}" Value="0">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- DEVELOPER TOOLS PAGE -->
+                        <StackPanel>
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedNavigation.Key}" Value="DeveloperTools">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                        <TextBlock Text="ADB Shell &amp; Capture" FontSize="16" FontWeight="Bold" VerticalAlignment="Center" />
+                                        <Control Style="{StaticResource LoadingSpinnerStyle}"
+                                                 Width="14" Height="14"
+                                                 Margin="8,0,0,0"
+                                                 Visibility="{Binding IsDevToolsBusy, Converter={StaticResource BoolToVis}}" />
+                                    </StackPanel>
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox Text="{Binding AdbCommandInput, UpdateSourceTrigger=PropertyChanged}" Padding="10" Background="{DynamicResource TerminalBackgroundBrush}" Foreground="{DynamicResource TerminalForegroundBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" FontFamily="Consolas">
+                                            <TextBox.InputBindings>
+                                                <KeyBinding Key="Return" Command="{Binding RunAdbShellCommand}" />
+                                            </TextBox.InputBindings>
+                                        </TextBox>
+                                        <Button Grid.Column="1" Command="{Binding RunAdbShellCommand}" Style="{StaticResource ActionButtonStyle}" Margin="8,0,0,0">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Control Style="{StaticResource LoadingSpinnerStyle}"
+                                                         Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                         Margin="0,0,6,0"
+                                                         Visibility="{Binding IsDevToolsBusy, Converter={StaticResource BoolToVis}}" />
+                                                <TextBlock Text="Run Shell" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Grid.Column="2" Command="{Binding CaptureScreenshotCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="8,0,0,0">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Control Margin="0,0,6,0"
+                                                         Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}">
+                                                    <Control.Style>
+                                                        <Style TargetType="Control" BasedOn="{StaticResource LoadingSpinnerStyle}">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsDevToolsBusy}" Value="True">
+                                                                    <Setter Property="Visibility" Value="Visible" />
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding IsSideToolsBusy}" Value="True">
+                                                                    <Setter Property="Visibility" Value="Visible" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Control.Style>
+                                                </Control>
+                                                <TextBlock Text="Screenshot" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                    </Grid>
+                                    <TextBox Text="{Binding AdbCommandOutput}" IsReadOnly="True" MinHeight="140" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Padding="12" Background="{DynamicResource TerminalBackgroundBrush}" Foreground="{DynamicResource TerminalForegroundBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" FontFamily="Consolas" />
+                                </StackPanel>
+                            </Border>
+                            <UniformGrid Columns="2">
+                                <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,8,0">
+                                    <StackPanel>
+                                        <TextBlock Text="GPS Simulation" FontSize="15" FontWeight="Bold" Margin="0,0,0,8" />
+                                        <UniformGrid Columns="2" Margin="0,0,0,12">
+                                            <TextBox Text="{Binding GpsLatitude, UpdateSourceTrigger=PropertyChanged}" Padding="10" Margin="0,0,4,0" Background="{DynamicResource WindowBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" />
+                                            <TextBox Text="{Binding GpsLongitude, UpdateSourceTrigger=PropertyChanged}" Padding="10" Margin="4,0,0,0" Background="{DynamicResource WindowBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" />
+                                        </UniformGrid>
+                                        <Button Command="{Binding ApplyGpsLocationCommand}" Style="{StaticResource SecondaryButtonStyle}" HorizontalAlignment="Left">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Control Style="{StaticResource LoadingSpinnerStyle}"
+                                                         Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                         Margin="0,0,8,0"
+                                                         Visibility="{Binding IsDevToolsBusy, Converter={StaticResource BoolToVis}}" />
+                                                <TextBlock Text="Apply GPS Coordinates" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource CardBorderStyle}" Margin="8,0,0,0">
+                                    <StackPanel>
+                                        <TextBlock Text="Snapshot Manager" FontSize="15" FontWeight="Bold" Margin="0,0,0,8" />
+                                        <TextBox Text="{Binding NewSnapshotName, UpdateSourceTrigger=PropertyChanged}" Padding="10" Margin="0,0,0,12" Background="{DynamicResource WindowBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" />
+                                        <Button Command="{Binding SaveSnapshotCommand}" Style="{StaticResource SecondaryButtonStyle}" HorizontalAlignment="Left">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Control Style="{StaticResource LoadingSpinnerStyle}"
+                                                         Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                         Margin="0,0,8,0"
+                                                         Visibility="{Binding IsDevToolsBusy, Converter={StaticResource BoolToVis}}" />
+                                                <TextBlock Text="Save Snapshot" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                    </StackPanel>
+                                </Border>
+                            </UniformGrid>
+                        </StackPanel>
+
+                        <!-- MCP SERVER PAGE -->
+                        <StackPanel>
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedNavigation.Key}" Value="Mcp">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+
+                            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16">
+                                <StackPanel>
+                                    <DockPanel LastChildFill="False" Margin="0,0,0,12">
+                                        <StackPanel DockPanel.Dock="Left">
+                                            <TextBlock Text="Local MCP Server (Model Context Protocol)" FontSize="16" FontWeight="Bold" />
+                                            <TextBlock Text="{Binding McpServerStatus}" FontSize="13" Foreground="{DynamicResource AccentBrush}" Margin="0,4,0,0" />
+                                        </StackPanel>
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Button Command="{Binding ToggleMcpServerCommand}">
+                                                <Button.Style>
+                                                    <Style TargetType="Button" BasedOn="{StaticResource ActionButtonStyle}">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsMcpServerRunning}" Value="True">
+                                                                <Setter Property="Background" Value="#DC2626" />
+                                                                <Setter Property="Foreground" Value="#FFFFFF" />
+                                                            </DataTrigger>
+                                                            <MultiDataTrigger>
+                                                                <MultiDataTrigger.Conditions>
+                                                                    <Condition Binding="{Binding IsMcpServerRunning}" Value="True" />
+                                                                    <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True" />
+                                                                </MultiDataTrigger.Conditions>
+                                                                <Setter Property="Background" Value="#B91C1C" />
+                                                            </MultiDataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Button.Style>
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Control Style="{StaticResource LoadingSpinnerStyle}"
+                                                             Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                             Margin="0,0,8,0"
+                                                             Visibility="{Binding IsMcpServerBusy, Converter={StaticResource BoolToVis}}" />
+                                                    <TextBlock Text="{Binding McpToggleButtonText}" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </Button>
+                                        </StackPanel>
+                                    </DockPanel>
+
+                                    <TextBlock Text="{Binding McpEndpointUrl, StringFormat='Endpoint: {0} (Localhost JSON-RPC 2.0)'}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,10" />
+                                    <TextBlock Text="Exposed AI Tools: android_status, android_boot, android_stop, android_shell, android_install_apk, android_push_file, android_pull_file, android_keyevent, android_tap, android_text, android_screenshot, app_navigate"
+                                               FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" Margin="0,0,0,14" />
+
+                                    <TextBlock Text="Client Configuration (mcp_config.json)" FontSize="12" FontWeight="Bold" Margin="0,0,0,6" />
+                                    <TextBox Text="{Binding McpConfigJson, Mode=OneWay}" IsReadOnly="True" Padding="12" Background="{DynamicResource TerminalBackgroundBrush}" Foreground="{DynamicResource TerminalForegroundBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" FontFamily="Consolas" FontSize="12" Margin="0,0,0,10" />
+                                    <Button Content="Copy MCP Config JSON" Command="{Binding CopyMcpConfigCommand}" Style="{StaticResource SecondaryButtonStyle}" HorizontalAlignment="Left" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardBorderStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="Live MCP Request Log" FontSize="15" FontWeight="Bold" Margin="0,0,0,8" />
+                                    <TextBox Text="{Binding McpLogOutput}" IsReadOnly="True" MinHeight="180" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Padding="12" Background="{DynamicResource TerminalBackgroundBrush}" Foreground="{DynamicResource TerminalForegroundBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" FontFamily="Consolas" FontSize="12" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- ANDROID COMPONENTS PAGE -->
+                        <StackPanel>
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedNavigation.Key}" Value="AndroidComponents">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16">
+                                <StackPanel>
+                                    <TextBlock Text="Managed SDK Root" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                    <TextBlock Text="{Binding SdkRootPath}" FontSize="14" FontWeight="Bold" Margin="0,4,0,0" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+                            <ItemsControl ItemsSource="{Binding SdkComponents}" Margin="0,0,0,16">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,10">
+                                            <Grid>
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding DisplayName}" FontSize="15" FontWeight="Bold" />
+                                                    <TextBlock Text="{Binding InstallPath}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,4,0,0" />
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding Version}" HorizontalAlignment="Right" VerticalAlignment="Center" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Text="Detected System Images" FontSize="16" FontWeight="Bold" Margin="0,0,0,10" />
+                            <ItemsControl ItemsSource="{Binding SystemImages}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,8">
+                                            <Grid>
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding PackageId}" FontSize="14" FontWeight="Bold" />
+                                                    <TextBlock Text="{Binding InstallPath}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,4,0,0" />
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding Abi}" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}" FontWeight="Bold" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+
+                        <!-- SETTINGS PAGE -->
+                        <StackPanel>
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedNavigation.Key}" Value="Settings">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
+                                <StackPanel>
+                                    <TextBlock Text="Appearance, Paths &amp; Integrations" FontSize="16" FontWeight="Bold" Margin="0,0,0,12" />
+                                    <CheckBox Content="Use Dark Theme" IsChecked="{Binding IsDarkTheme}" Foreground="{DynamicResource PrimaryTextBrush}" Margin="0,0,0,8" />
+                                    <CheckBox Content="Enable Bidirectional Clipboard Sync" IsChecked="{Binding EnableClipboardSync}" Foreground="{DynamicResource PrimaryTextBrush}" Margin="0,0,0,8" />
+                                    <CheckBox Content="Enable Shared Folder Sync" IsChecked="{Binding EnableSharedFolderSync}" Foreground="{DynamicResource PrimaryTextBrush}" Margin="0,0,0,8" />
+                                    <CheckBox Content="Auto-Install Dropped APK Files" IsChecked="{Binding AutoInstallDroppedApks}" Foreground="{DynamicResource PrimaryTextBrush}" Margin="0,0,0,14" />
+                                    <TextBlock Text="Managed SDK Path" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,4" />
+                                    <TextBox Text="{Binding SdkRootPath, UpdateSourceTrigger=PropertyChanged}" Padding="10,8" Background="{DynamicResource WindowBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" Margin="0,0,0,12" />
+                                    <TextBlock Text="Virtual Devices Path" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,4" />
+                                    <TextBox Text="{Binding DevicesRootPath, UpdateSourceTrigger=PropertyChanged}" Padding="10,8" Background="{DynamicResource WindowBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" Margin="0,0,0,12" />
+                                    <TextBlock Text="Shared Folder Path" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,4" />
+                                    <TextBox Text="{Binding SharedFolderPath, UpdateSourceTrigger=PropertyChanged}" Padding="10,8" Background="{DynamicResource WindowBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" Margin="0,0,0,14" />
+                                    <Button Command="{Binding SaveSettingsCommand}" Style="{StaticResource ActionButtonStyle}" HorizontalAlignment="Left">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Control Style="{StaticResource LoadingSpinnerStyle}"
+                                                     Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                     Margin="0,0,8,0"
+                                                     Visibility="{Binding IsSavingSettings, Converter={StaticResource BoolToVis}}" />
+                                            <TextBlock Text="Save Settings" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- ABOUT PAGE -->
+                        <StackPanel>
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedNavigation.Key}" Value="About">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                            <Border Style="{StaticResource CardBorderStyle}">
+                                <StackPanel HorizontalAlignment="Left">
+                                    <Image Source="pack://application:,,,/Assets/logo-128.png" Width="96" Height="96" Stretch="Uniform" HorizontalAlignment="Left" />
+                                    <TextBlock Text="Android XYD" FontSize="22" FontWeight="Bold" Margin="0,12,0,4" />
+                                    <TextBlock Text="{Binding AppVersion, StringFormat='Version {0} (Windows 11 x64)'}" FontSize="13" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,12" />
+                                    <TextBlock Text="Standalone Android Development Emulator powered by the official Android Emulator (QEMU2) and Windows Hypervisor Platform (WHPX)." FontSize="13" TextWrapping="Wrap" MaxWidth="640" Margin="0,0,0,14" />
+                                    <Button Command="{Binding CheckUpdatesCommand}" Style="{StaticResource SecondaryButtonStyle}" HorizontalAlignment="Left">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Control Style="{StaticResource LoadingSpinnerStyle}"
+                                                     Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                     Margin="0,0,8,0"
+                                                     Visibility="{Binding IsCheckingUpdates, Converter={StaticResource BoolToVis}}" />
+                                            <TextBlock Text="Check for Updates (GitHub Releases)" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </ScrollViewer>
+            </Grid>
+        </DockPanel>
+    </Grid>
+</Window>

@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>AndroidXYD.SharedContracts</RootNamespace>
+    <AssemblyName>AndroidXYD.SharedContracts</AssemblyName>
+  </PropertyGroup>
+</Project>

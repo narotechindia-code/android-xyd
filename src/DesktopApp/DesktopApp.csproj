@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>AndroidXYD.DesktopApp</RootNamespace>
+    <AssemblyName>AndroidXYD</AssemblyName>
+    <ApplicationIcon>..\..\Assets\branding\application\AndroidXYD.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.0" />
+    <ProjectReference Include="..\ApplicationCore\ApplicationCore.csproj" />
+    <ProjectReference Include="..\SharedContracts\SharedContracts.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="..\..\Assets\branding\application\logo-32.png" Link="Assets\logo-32.png" />
+    <Resource Include="..\..\Assets\branding\application\logo-64.png" Link="Assets\logo-64.png" />
+    <Resource Include="..\..\Assets\branding\application\logo-128.png" Link="Assets\logo-128.png" />
+    <Resource Include="..\..\Assets\branding\application\logo-256.png" Link="Assets\logo-256.png" />
+    <Resource Include="..\..\Assets\branding\application\AndroidXYD.ico" Link="Assets\AndroidXYD.ico" />
+    <Resource Include="..\..\Assets\fonts\Comfortaa.ttf" Link="Assets\Fonts\Comfortaa.ttf" />
+  </ItemGroup>
+</Project>

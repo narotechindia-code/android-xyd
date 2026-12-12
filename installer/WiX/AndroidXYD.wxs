@@ -1,0 +1,55 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Android XYD"
+           Manufacturer="Android XYD"
+           Version="$(var.ProductVersion)"
+           UpgradeCode="E4B2F9C1-7A11-4D88-B9E2-01A2B3C4D5E6"
+           Scope="perMachine">
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Android XYD is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Icon Id="AndroidXYDIcon" SourceFile="$(var.RepoRoot)\Assets\branding\application\AndroidXYD.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AndroidXYDIcon" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="Android XYD" />
+    </StandardDirectory>
+
+    <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">
+      <Files Include="$(var.PublishDir)\**" />
+    </ComponentGroup>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ApplicationProgramsFolder" Name="Android XYD">
+        <Component Id="ApplicationShortcuts" Guid="F1A2B3C4-D5E6-47F8-9A0B-1C2D3E4F5A6B">
+          <Shortcut Id="StartMenuShortcut"
+                    Name="Android XYD"
+                    Description="Standalone Android Development Emulator"
+                    Target="[INSTALLFOLDER]AndroidXYD.exe"
+                    WorkingDirectory="INSTALLFOLDER"
+                    Icon="AndroidXYDIcon" />
+          <RemoveFolder Id="CleanUpShortCut" Directory="ApplicationProgramsFolder" On="uninstall" />
+          <RegistryValue Root="HKCU" Key="Software\AndroidXYD" Name="installed" Type="integer" Value="1" KeyPath="yes" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="DesktopFolder">
+      <Component Id="DesktopShortcutComponent" Guid="A9B8C7D6-E5F4-43A2-91B0-C1D2E3F4A5B6">
+        <Shortcut Id="DesktopShortcut"
+                  Name="Android XYD"
+                  Description="Standalone Android Development Emulator"
+                  Target="[INSTALLFOLDER]AndroidXYD.exe"
+                  WorkingDirectory="INSTALLFOLDER"
+                  Icon="AndroidXYDIcon" />
+        <RegistryValue Root="HKCU" Key="Software\AndroidXYD" Name="desktopShortcut" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+
+    <Feature Id="ProductFeature" Title="Android XYD" Level="1">
+      <ComponentGroupRef Id="AppFiles" />
+      <ComponentRef Id="ApplicationShortcuts" />
+      <ComponentRef Id="DesktopShortcutComponent" />
+    </Feature>
+  </Package>
+</Wix>

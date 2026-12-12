@@ -1,0 +1,41 @@
+# .NET / Visual Studio
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.cache
+TestResults/
+publish/
+
+# Large generated payloads & release binaries
+payload/emulator/
+payload/platform-tools/
+payload/command-line-tools/
+payload/platforms/
+payload/build-tools/
+payload/system-images/
+payload/dependencies/
+releases/*/Setup-x64.exe
+releases/*/Android-XYD-Setup-x64.exe
+releases/*/Offline-Payload.zip
+*.msi
+*.exe
+!Assets/**
+
+# Android / Gradle
+guest/**/.gradle/
+guest/**/build/
+*.apk
+*.aab
+*.ap_
+
+# Logs & local DB
+*.log
+*.db
+*.db-shm
+*.db-wal
+
+# OS
+Thumbs.db
+.DS_Store
