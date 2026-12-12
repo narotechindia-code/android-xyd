@@ -15,20 +15,16 @@
 
     :root {
       --bg: #ffffff;
-      --surface: #f8fafc;
+      --band: #f8f9fa;
       --card: #ffffff;
-      --border: #e2e8f0;
-      --text: #0f172a;
-      --muted: #475569;
+      --border: #dadce0;
+      --text: #111827;
+      --muted: #4b5563;
       --accent: #16a34a;
       --accent-hover: #15803d;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    html, body {
-      height: 100%;
-    }
 
     body {
       font-family: 'Comfortaa', system-ui, -apple-system, sans-serif;
@@ -49,13 +45,13 @@
       top: 0;
       z-index: 40;
       height: 56px;
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 32px;
+      padding: 0 40px;
     }
 
     .brand {
@@ -64,14 +60,13 @@
       gap: 10px;
       font-weight: 700;
       font-size: 16px;
-      color: var(--text);
     }
     .brand img { width: 28px; height: 28px; }
 
     .topbar-right {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 18px;
       font-size: 13px;
     }
 
@@ -92,32 +87,29 @@
       background: var(--accent);
       color: #ffffff;
       font-weight: 700;
-      padding: 8px 18px;
+      padding: 8px 20px;
       border-radius: 999px;
       font-size: 12px;
     }
     .nav-cta:hover { background: var(--accent-hover); }
 
-    /* Single Minimal Main Header / Hero Section */
-    main {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      background: linear-gradient(180deg, #ffffff 0%, #f4f7f5 100%);
-      padding: 56px 28px;
+    /* Full-Width Hero Section */
+    .hero-section {
+      background: #ffffff;
+      padding: 64px 48px 72px;
     }
 
     .hero-container {
-      max-width: 1200px;
+      max-width: 1380px;
       width: 100%;
       margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 56px;
+      gap: 64px;
     }
 
-    .hero-left { flex: 1 1 500px; }
+    .hero-left { flex: 1 1 600px; }
 
     .eyebrow {
       font-size: 12px;
@@ -129,33 +121,27 @@
     }
 
     .hero-left h1 {
-      font-size: clamp(32px, 3.8vw, 48px);
-      line-height: 1.16;
+      font-size: clamp(36px, 4.2vw, 54px);
+      line-height: 1.14;
       font-weight: 700;
-      color: var(--text);
-      margin-bottom: 18px;
+      margin-bottom: 20px;
     }
 
     .hero-left p {
       color: var(--muted);
-      font-size: 15px;
-      max-width: 520px;
-      margin-bottom: 28px;
+      font-size: 16px;
+      max-width: 580px;
+      margin-bottom: 30px;
     }
 
-    .btn-row {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      flex-wrap: wrap;
-    }
+    .btn-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 
     .btn-primary {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       height: 48px;
-      padding: 0 28px;
+      padding: 0 30px;
       border-radius: 999px;
       background: var(--accent);
       color: #ffffff;
@@ -170,48 +156,187 @@
       align-items: center;
       justify-content: center;
       height: 48px;
-      padding: 0 24px;
+      padding: 0 26px;
       border-radius: 999px;
       background: #ffffff;
-      border: 1.5px solid #cbd5e1;
-      color: var(--text);
+      border: 1.5px solid #202124;
+      color: #202124;
       font-weight: 600;
       font-size: 14px;
     }
-    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-outline:hover { background: #f1f5f9; }
 
-    .hero-meta {
-      margin-top: 16px;
-      font-size: 12px;
-      color: #64748b;
+    .hero-meta { margin-top: 18px; font-size: 12px; color: #6b7280; }
+
+    /* Big Shining & Animated Official Logo on Right */
+    .hero-right {
+      flex: 0 0 420px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    .hero-right { flex: 1 1 500px; }
+    .logo-stage {
+      position: relative;
+      width: 380px;
+      height: 380px;
+      display: grid;
+      place-items: center;
+    }
 
-    .hero-frame {
+    .logo-glow {
+      position: absolute;
+      inset: 12px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(34, 197, 94, 0.34) 0%, rgba(34, 197, 94, 0.08) 52%, transparent 72%);
+      animation: pulseGlow 3.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .logo-ring {
+      position: absolute;
+      inset: 28px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(22, 163, 74, 0.28);
+      animation: spinSlow 24s linear infinite;
+      pointer-events: none;
+    }
+
+    .hero-logo {
+      position: relative;
+      width: 300px;
+      height: 300px;
+      object-fit: contain;
+      filter: drop-shadow(0 22px 38px rgba(22, 163, 74, 0.28));
+      animation: floatLogo 4.2s ease-in-out infinite;
+    }
+
+    @keyframes floatLogo {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-12px) scale(1.02); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.75; transform: scale(0.96); }
+      50% { opacity: 1; transform: scale(1.06); }
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Section 2: Features 2x2 Cards (developer.android.com exact card style) */
+    .features-section {
+      background: var(--band);
+      border-top: 1px solid var(--border);
+      padding: 64px 48px 76px;
+      flex: 1;
+    }
+
+    .features-container {
+      max-width: 1380px;
+      margin: 0 auto;
+    }
+
+    .features-heading {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 32px;
+      color: var(--text);
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+
+    .feature-card {
+      background: var(--card);
+      border: 1px solid var(--border);
       border-radius: 24px;
-      overflow: hidden;
-      background: #0f172a;
-      border: 1px solid rgba(15, 23, 42, 0.08);
-      box-shadow: 0 28px 60px rgba(15, 23, 42, 0.14);
+      padding: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 28px;
+      min-height: 290px;
     }
-    .hero-frame img {
-      display: block;
-      width: 100%;
-      height: auto;
+
+    .feature-copy {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .card-eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #5f6368;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .feature-copy h3 {
+      font-size: 26px;
+      line-height: 1.25;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: #202124;
+    }
+
+    .feature-copy p {
+      font-size: 14px;
+      color: #3c4043;
+      margin-bottom: 24px;
+      max-width: 340px;
+    }
+
+    .card-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 44px;
+      padding: 0 24px;
+      border-radius: 999px;
+      border: 1.5px solid #202124;
+      color: #202124;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .card-btn:hover { background: #f1f5f9; }
+
+    .card-btn-dark {
+      background: #202124;
+      color: #ffffff;
+    }
+    .card-btn-dark:hover { background: #3c4043; }
+
+    .feature-art {
+      width: 148px;
+      height: 148px;
+      border-radius: 24px;
+      background: #f0fdf4;
+      border: 1px solid #dcfce7;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
     }
 
     /* Minimal Depth-of-Field Footer */
     footer {
-      background: rgba(255, 255, 255, 0.86);
+      background: rgba(255, 255, 255, 0.88);
       backdrop-filter: blur(14px);
       border-top: 1px solid var(--border);
       box-shadow: 0 -12px 36px rgba(15, 23, 42, 0.05);
-      padding: 22px 32px;
+      padding: 22px 48px;
     }
 
     .footer-inner {
-      max-width: 1200px;
+      max-width: 1380px;
       margin: 0 auto;
       display: flex;
       align-items: center;
@@ -231,17 +356,16 @@
     }
     .footer-brand img { width: 22px; height: 22px; }
 
-    .footer-links {
-      display: flex;
-      align-items: center;
-      gap: 22px;
-    }
+    .footer-links { display: flex; align-items: center; gap: 22px; }
     .footer-links a:hover { color: var(--accent); }
 
-    @media (max-width: 900px) {
-      .hero-container { flex-direction: column; gap: 36px; }
-      .topbar { padding: 0 18px; }
-      footer { padding: 20px 18px; }
+    @media (max-width: 980px) {
+      .hero-container { flex-direction: column; text-align: center; }
+      .hero-left p { margin-left: auto; margin-right: auto; }
+      .btn-row { justify-content: center; }
+      .hero-right { flex: none; }
+      .features-grid { grid-template-columns: 1fr; }
+      .hero-section, .features-section, footer, .topbar { padding-left: 20px; padding-right: 20px; }
     }
   </style>
 </head>
@@ -253,19 +377,20 @@
     </a>
     <div class="topbar-right">
       <span id="version-badge" class="version-chip">v0.1.0</span>
+      <a class="nav-link" href="#features">Features</a>
       <a class="nav-link" href="https://github.com/narotechindia-code/android-xyd" target="_blank" rel="noopener">GitHub</a>
       <a id="nav-download" class="nav-cta" href="https://github.com/narotechindia-code/android-xyd/releases/latest/download/Android-XYD-Setup-x64.exe">Download</a>
     </div>
   </header>
 
-  <main>
-    <section class="hero-container">
+  <section class="hero-section">
+    <div class="hero-container">
       <div class="hero-left">
         <div class="eyebrow">Android XYD • Windows 11 x64</div>
         <h1>Build and run Android 17 natively on Windows</h1>
         <p>
           Standalone Android development emulator with an embedded viewport, live terminal &amp; logcat,
-          PC-to-Android drag &amp; drop, WHPX acceleration, and built-in MCP control.
+          PC-to-Android drag &amp; drop, WHPX acceleration, and built-in MCP AI control.
         </p>
         <div class="btn-row">
           <a id="download-btn" class="btn-primary" href="https://github.com/narotechindia-code/android-xyd/releases/latest/download/Android-XYD-Setup-x64.exe">Download Setup (~70 MB)</a>
@@ -275,12 +400,81 @@
       </div>
 
       <div class="hero-right">
-        <div class="hero-frame">
-          <img src="./hero.jpg" alt="Android XYD Workspace" />
+        <div class="logo-stage">
+          <div class="logo-glow"></div>
+          <div class="logo-ring"></div>
+          <img class="hero-logo" src="./logo-512.png" alt="Android XYD Official Logo" />
         </div>
       </div>
-    </section>
-  </main>
+    </div>
+  </section>
+
+  <section id="features" class="features-section">
+    <div class="features-container">
+      <h2 class="features-heading">Features</h2>
+      <div class="features-grid">
+        <article class="feature-card">
+          <div class="feature-copy">
+            <div class="card-eyebrow">NEW</div>
+            <h3>Embedded Android 17 &amp; Logcat</h3>
+            <p>Boot Android 17 inside the app with live ADB logcat, Side Tools, and saved layouts—or detach with mobile fullscreen.</p>
+            <a class="card-btn card-btn-dark" href="https://github.com/narotechindia-code/android-xyd/releases/latest/download/Android-XYD-Setup-x64.exe">Download now</a>
+          </div>
+          <div class="feature-art">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="6" y="2" width="12" height="20" rx="2.5" />
+              <line x1="10" y1="18" x2="14" y2="18" />
+            </svg>
+          </div>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-copy">
+            <div class="card-eyebrow">FEATURED</div>
+            <h3>Zero Android Studio</h3>
+            <p>Smart ~70 MB installer auto-downloads and configures Android 17, Emulator, and ADB into your chosen SDK directory.</p>
+            <a class="card-btn" href="https://github.com/narotechindia-code/android-xyd" target="_blank" rel="noopener">Learn more</a>
+          </div>
+          <div class="feature-art">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />
+            </svg>
+          </div>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-copy">
+            <div class="card-eyebrow">FEATURED</div>
+            <h3>PC-to-Android Drag &amp; Drop</h3>
+            <p>Drop `.apk` packages to auto-install or drag any file onto Android XYD to push straight to `/sdcard/Download/`.</p>
+            <a class="card-btn" href="https://github.com/narotechindia-code/android-xyd/releases" target="_blank" rel="noopener">Learn more</a>
+          </div>
+          <div class="feature-art">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v12m-5-5 5-5 5 5M4 17v3h16v-3" />
+            </svg>
+          </div>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-copy">
+            <div class="card-eyebrow">FEATURED</div>
+            <h3>Local MCP AI Control</h3>
+            <p>Built-in localhost MCP server at `127.0.0.1:3773/mcp/` lets AI agents tap, type, shell, and automate your device.</p>
+            <a class="card-btn" href="https://github.com/narotechindia-code/android-xyd/blob/main/README.md" target="_blank" rel="noopener">Learn more</a>
+          </div>
+          <div class="feature-art">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="5" r="3" />
+              <circle cx="5" cy="19" r="3" />
+              <circle cx="19" cy="19" r="3" />
+              <path d="M10.5 7.5 6.5 16.5M13.5 7.5l4 9" />
+            </svg>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
 
   <footer>
     <div class="footer-inner">
